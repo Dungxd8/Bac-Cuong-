@@ -8,8 +8,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Tesseract.js OCR (Đọc tên học sinh trên ảnh thật) -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -152,7 +150,7 @@
                 <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 rounded-2xl p-6 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-black mb-1">Không gian chấm bài riêng</h2>
-                        <p class="text-blue-100 text-xs sm:text-sm">Định vị chính xác tất cả chấm vuông trên phiếu Bắc Cường · Scan kiểu iPhone Notes · OCR đọc tên học sinh.</p>
+                        <p class="text-blue-100 text-xs sm:text-sm">Chụp phiếu trả lời Bắc Cường để tự đọc số báo danh, mã đề và chấm điểm.</p>
                     </div>
                     <button onclick="openCreateSessionModal()" class="shrink-0 bg-white text-blue-700 hover:bg-blue-50 font-extrabold px-5 py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
                         <i class="fa-solid fa-plus-circle"></i> Tạo File chấm mới
@@ -283,14 +281,14 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <button onclick="startCamera()" class="bg-gradient-to-br from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white rounded-2xl p-6 shadow-lg flex flex-col items-center justify-center text-center gap-3 active:scale-[0.98]">
                             <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center">
                                 <i class="fa-solid fa-camera text-3xl"></i>
                             </div>
                             <div>
                                 <div class="text-lg font-black">Mở Camera Scan (iPhone Style)</div>
-                                <div class="text-xs text-cyan-100 mt-1">Tự nhận khung giấy, cắt bỏ nền xung quanh</div>
+                                <div class="text-xs text-cyan-100 mt-1">Chụp thẳng, thấy đủ cả tờ phiếu</div>
                             </div>
                         </button>
 
@@ -301,19 +299,10 @@
                             </div>
                             <div>
                                 <div class="text-lg font-bold text-slate-900">Tải ảnh bài làm lên</div>
-                                <div class="text-xs text-slate-500 mt-1">Tự động chạy OCR đọc họ tên thí sinh</div>
+                                <div class="text-xs text-slate-500 mt-1">Chọn được nhiều ảnh cùng lúc</div>
                             </div>
                         </label>
 
-                        <button onclick="runDemoScan()" class="bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 active:scale-[0.98]">
-                            <div class="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
-                                <i class="fa-solid fa-wand-magic-sparkles text-2xl"></i>
-                            </div>
-                            <div>
-                                <div class="text-lg font-bold text-emerald-900">Chấm thử với ảnh mẫu Bắc Cường</div>
-                                <div class="text-xs text-emerald-700 mt-1">Đủ chấm vuông lớn/nhỏ · Test cả ô vàng mờ</div>
-                            </div>
-                        </button>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 text-xs sm:text-sm text-slate-700 flex flex-wrap gap-4 items-center justify-center">
@@ -393,7 +382,7 @@
                 <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
                 Đưa 4 góc tờ giấy vào khung lưới xanh
             </div>
-            <button onclick="runDemoScanFromCamera()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-xs font-bold">Demo</button>
+            <span class="w-10"></span>
         </div>
 
         <div class="relative flex-1 overflow-hidden flex items-center justify-center bg-black">
@@ -407,7 +396,7 @@
                     <div class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-cyan-300"></div>
                     <div class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-cyan-300"></div>
                     <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-cyan-950/75 text-cyan-200 text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap">
-                        Tự động cắt phẳng nền xung quanh
+                        Lấy đủ các ô vuông xanh
                     </div>
                 </div>
             </div>
@@ -436,7 +425,7 @@
                 <i class="fa-solid fa-arrow-left"></i> Đóng
             </button>
             <div id="ocr-status" class="text-[11px] text-cyan-300 font-semibold hidden">
-                <i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang đọc tên bằng OCR...
+                <i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang chấm...
             </div>
             <button onclick="editCurrentStudentInfo()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-xs font-bold flex items-center gap-1.5">
                 <i class="fa-solid fa-pen"></i> Sửa tên / SBD
@@ -449,8 +438,8 @@
 
                 <!-- CHỈ HIỆN CÁC DÒNG CHỮ MÀU ĐỎ ĐẬM (#dc2626), VIỀN TRẮNG MẢNH, KHÔNG KHUNG NỀN ĐEN -->
                 <div onclick="editCurrentStudentInfo()" class="cursor-pointer absolute top-2 left-3 sm:top-3 sm:left-4 z-10 leading-snug text-xs sm:text-sm score-text-red select-none">
-                    <div>Họ tên: <span id="res-student-name">Nguyễn Minh Anh</span></div>
-                    <div>Lớp: <span id="res-student-class">12A1</span> | SBD: <span id="res-student-sbd">02123456</span> | Mã đề: <span id="res-exam-code">101</span></div>
+                    <div>Họ tên: <span id="res-student-name"></span></div>
+                    <div>Lớp: <span id="res-student-class"></span> | SBD: <span id="res-student-sbd"></span> | Mã đề: <span id="res-exam-code"></span></div>
                     <div>P1: <span id="res-score-p1">2.50</span> | P2: <span id="res-score-p2">3.00</span> | P3: <span id="res-score-p3">2.50</span></div>
                     <div class="text-base sm:text-lg mt-0.5">TỔNG ĐIỂM: <span id="res-total-score">8.00</span></div>
                 </div>
@@ -472,6 +461,7 @@
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
             <h3 class="text-lg font-black">Cập nhật thông tin thí sinh</h3>
             <div class="space-y-3">
+                <img id="edit-name-crop" alt="Dòng họ tên trên phiếu" class="hidden w-full rounded border border-slate-200">
                 <div><label class="text-xs font-bold text-slate-600">Họ và tên</label><input id="edit-stu-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></div>
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="text-xs font-bold text-slate-600">Lớp</label><input id="edit-stu-class" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></div>
@@ -491,20 +481,143 @@
     <!-- JAVASCRIPT CHÍNH                                        -->
     <!-- ======================================================= -->
     <script>
+const OMR = (() => {
+  const T = {"sbd":[[[1223.5,310.5],[1223.5,360.5],[1222.5,407.5],[1223.5,458.5],[1223.5,509.5],[1222.5,558.5],[1221.5,608.5],[1223.5,656.5],[1221.5,706.5],[1222.5,756.5]],[[1258.5,308.5],[1256.5,358.5],[1257.5,410.5],[1258.5,458.5],[1256.5,508.5],[1257.5,558.5],[1256.5,607.5],[1258.5,656.5],[1257.5,704.5],[1258.5,755.5]],[[1293.5,307.5],[1293.5,357.5],[1292.5,407.5],[1292.5,458.5],[1292.5,508.5],[1292.5,556.5],[1293.5,607.5],[1292.5,657.5],[1292.5,705.5],[1294.5,755.5]],[[1327.5,307.5],[1328.5,357.5],[1327.5,406.5],[1328.5,458.5],[1329.5,507.5],[1329.5,557.5],[1327.5,606.5],[1329.5,654.5],[1328.5,705.5],[1329.5,753.5]],[[1363.5,306.5],[1361.5,356.5],[1362.5,407.5],[1361.5,457.5],[1363.5,507.5],[1361.5,556.5],[1362.5,605.5],[1362.5,655.5],[1362.5,705.5],[1363.5,754.5]],[[1397.5,306.5],[1396.5,355.5],[1396.5,407.5],[1397.5,457.5],[1397.5,506.5],[1396.5,556.5],[1396.5,607.5],[1397.5,656.5],[1395.5,704.5],[1397.5,754.5]],[[1432.5,306.5],[1432.5,355.5],[1429.5,406.5],[1431.5,456.5],[1430.5,506.5],[1431.5,557.5],[1431.5,605.5],[1431.5,654.5],[1432.5,703.5],[1432.5,751.5]],[[1465.5,306.5],[1466.5,355.5],[1464.5,405.5],[1465.5,456.5],[1465.5,507.5],[1466.5,555.5],[1465.5,605.5],[1465.5,654.5],[1466.5,703.5],[1465.5,752.5]]],"code":[[[1554.5,302.5],[1553.5,354.5],[1552.5,406.5],[1552.5,455.5],[1553.5,504.5],[1552.5,554.5],[1553.5,603.5],[1551.5,653.5],[1551.5,702.5],[1551.5,752.5]],[[1588.5,303.5],[1588.5,355.5],[1587.5,403.5],[1587.5,454.5],[1588.5,505.5],[1587.5,554.5],[1588.5,603.5],[1587.5,653.5],[1587.5,702.5],[1588.5,750.5]],[[1623.5,304.5],[1623.5,355.5],[1622.5,404.5],[1623.5,453.5],[1622.5,505.5],[1623.5,552.5],[1621.5,603.5],[1622.5,654.5],[1620.5,702.5],[1623.5,751.5]],[[1656.5,302.5],[1658.5,351.5],[1658.5,403.5],[1657.5,453.5],[1657.5,503.5],[1655.5,554.5],[1656.5,602.5],[1657.5,651.5],[1655.5,703.5],[1655.5,750.5]]],"p1":[[[257.5,1004.5],[332.5,1004.5],[407.5,1004.5],[480.5,1004.5]],[[257.5,1043.5],[333.5,1041.5],[407.5,1043.5],[480.5,1042.5]],[[259.5,1080.5],[332.5,1080.5],[407.5,1079.5],[480.5,1078.5]],[[258.5,1118.5],[332.5,1117.5],[406.5,1117.5],[481.5,1118.5]],[[258.5,1156.5],[332.5,1155.5],[407.5,1155.5],[481.5,1154.5]],[[258.5,1195.5],[333.5,1195.5],[407.5,1194.5],[481.5,1194.5]],[[259.5,1233.5],[335.5,1233.5],[408.5,1231.5],[481.5,1232.5]],[[257.5,1269.5],[334.5,1269.5],[408.5,1271.5],[481.5,1271.5]],[[259.5,1306.5],[334.5,1308.5],[408.5,1308.5],[481.5,1307.5]],[[259.5,1346.5],[333.5,1345.5],[409.5,1345.5],[483.5,1345.5]],[[629.5,1004.5],[703.5,1002.5],[777.5,1002.5],[851.5,1002.5]],[[631.5,1041.5],[704.5,1040.5],[778.5,1040.5],[851.5,1039.5]],[[630.5,1078.5],[705.5,1077.5],[779.5,1079.5],[851.5,1077.5]],[[630.5,1116.5],[705.5,1115.5],[778.5,1115.5],[850.5,1115.5]],[[630.5,1153.5],[704.5,1154.5],[777.5,1152.5],[852.5,1153.5]],[[630.5,1194.5],[704.5,1193.5],[778.5,1193.5],[850.5,1192.5]],[[630.5,1231.5],[703.5,1231.5],[779.5,1231.5],[851.5,1231.5]],[[629.5,1267.5],[705.5,1267.5],[779.5,1268.5],[852.5,1268.5]],[[631.5,1304.5],[705.5,1306.5],[778.5,1305.5],[852.5,1305.5]],[[630.5,1344.5],[706.5,1344.5],[779.5,1343.5],[851.5,1342.5]],[[997.5,1000.5],[1073.5,1001.5],[1148.5,1000.5],[1221.5,1000.5]],[[998.5,1039.5],[1072.5,1037.5],[1147.5,1038.5],[1221.5,1037.5]],[[999.5,1077.5],[1074.5,1077.5],[1147.5,1076.5],[1219.5,1074.5]],[[999.5,1114.5],[1073.5,1113.5],[1146.5,1113.5],[1221.5,1113.5]],[[999.5,1152.5],[1074.5,1152.5],[1146.5,1151.5],[1220.5,1150.5]],[[999.5,1191.5],[1072.5,1190.5],[1147.5,1190.5],[1221.5,1191.5]],[[999.5,1230.5],[1073.5,1228.5],[1147.5,1228.5],[1222.5,1229.5]],[[998.5,1264.5],[1075.5,1266.5],[1148.5,1266.5],[1221.5,1264.5]],[[999.5,1301.5],[1074.5,1304.5],[1149.5,1303.5],[1222.5,1303.5]],[[999.5,1342.5],[1072.5,1341.5],[1148.5,1340.5],[1221.5,1340.5]],[[1371.5,999.5],[1445.5,998.5],[1521.5,997.5],[1593.5,996.5]],[[1371.5,1036.5],[1446.5,1035.5],[1519.5,1034.5],[1593.5,1035.5]],[[1372.5,1074.5],[1446.5,1073.5],[1522.5,1072.5],[1594.5,1072.5]],[[1371.5,1111.5],[1444.5,1111.5],[1523.5,1110.5],[1594.5,1111.5]],[[1371.5,1149.5],[1447.5,1149.5],[1521.5,1148.5],[1593.5,1148.5]],[[1371.5,1189.5],[1446.5,1188.5],[1523.5,1188.5],[1596.5,1187.5]],[[1371.5,1228.5],[1446.5,1228.5],[1522.5,1226.5],[1595.5,1227.5]],[[1370.5,1262.5],[1446.5,1264.5],[1521.5,1264.5],[1595.5,1262.5]],[[1370.5,1300.5],[1446.5,1303.5],[1521.5,1302.5],[1596.5,1301.5]],[[1371.5,1342.5],[1446.5,1339.5],[1521.5,1339.5],[1593.5,1339.5]]],"p2":[[[[259.5,1554.5],[333.5,1553.5]],[[258.5,1593.5],[333.5,1591.5]],[[259.5,1630.5],[332.5,1630.5]],[[258.5,1668.5],[334.5,1667.5]]],[[[410.5,1553.5],[482.5,1552.5]],[[411.5,1591.5],[482.5,1591.5]],[[409.5,1628.5],[482.5,1628.5]],[[409.5,1666.5],[482.5,1666.5]]],[[[633.5,1551.5],[706.5,1551.5]],[[632.5,1589.5],[705.5,1588.5]],[[632.5,1626.5],[706.5,1626.5]],[[633.5,1665.5],[706.5,1664.5]]],[[[780.5,1550.5],[855.5,1550.5]],[[781.5,1588.5],[854.5,1588.5]],[[780.5,1626.5],[854.5,1626.5]],[[781.5,1664.5],[854.5,1664.5]]],[[[1002.5,1549.5],[1075.5,1549.5]],[[1002.5,1587.5],[1075.5,1587.5]],[[1001.5,1625.5],[1075.5,1625.5]],[[1000.5,1663.5],[1075.5,1662.5]]],[[[1152.5,1548.5],[1226.5,1548.5]],[[1151.5,1586.5],[1226.5,1588.5]],[[1150.5,1624.5],[1226.5,1623.5]],[[1152.5,1663.5],[1227.5,1662.5]]],[[[1375.5,1548.5],[1449.5,1548.5]],[[1376.5,1586.5],[1449.5,1586.5]],[[1373.5,1625.5],[1449.5,1623.5]],[[1375.5,1661.5],[1449.5,1662.5]]],[[[1524.5,1547.5],[1599.5,1547.5]],[[1525.5,1586.5],[1599.5,1586.5]],[[1524.5,1624.5],[1599.5,1624.5]],[[1525.5,1662.5],[1600.5,1662.5]]]],"p3":[{"minus":[247.5,1894.5],"comma":[[298.5,1931.5],[348.5,1930.5]],"d":[[[247.5,1973.5],[246.5,2013.5],[246.5,2052.5],[246.5,2092.5],[246.5,2130.5],[246.5,2168.5],[245.5,2208.5],[246.5,2246.5],[249.5,2287.5],[247.5,2326.5]],[[299.5,1973.5],[299.5,2011.5],[297.5,2052.5],[296.5,2091.5],[297.5,2129.5],[297.5,2168.5],[297.5,2208.5],[298.5,2246.5],[297.5,2286.5],[299.5,2326.5]],[[350.5,1973.5],[349.5,2011.5],[349.5,2051.5],[349.5,2092.5],[349.5,2129.5],[349.5,2168.5],[349.5,2209.5],[349.5,2246.5],[350.5,2286.5],[351.5,2326.5]],[[400.5,1971.5],[401.5,2009.5],[401.5,2052.5],[401.5,2091.5],[400.5,2129.5],[400.5,2167.5],[401.5,2208.5],[400.5,2245.5],[401.5,2285.5],[401.5,2325.5]]]},{"minus":[485.5,1891.5],"comma":[[535.5,1928.5],[586.5,1928.5]],"d":[[[485.5,1971.5],[485.5,2009.5],[486.5,2051.5],[484.5,2091.5],[485.5,2128.5],[485.5,2167.5],[484.5,2208.5],[485.5,2245.5],[485.5,2285.5],[483.5,2324.5]],[[536.5,1970.5],[536.5,2010.5],[536.5,2050.5],[536.5,2090.5],[535.5,2128.5],[536.5,2166.5],[535.5,2206.5],[536.5,2244.5],[536.5,2285.5],[536.5,2325.5]],[[587.5,1970.5],[587.5,2009.5],[587.5,2049.5],[587.5,2089.5],[586.5,2127.5],[588.5,2165.5],[588.5,2206.5],[586.5,2244.5],[587.5,2284.5],[588.5,2324.5]],[[638.5,1970.5],[639.5,2008.5],[639.5,2048.5],[638.5,2089.5],[638.5,2127.5],[639.5,2165.5],[637.5,2206.5],[639.5,2244.5],[639.5,2284.5],[637.5,2325.5]]]},{"minus":[722.5,1889.5],"comma":[[773.5,1927.5],[824.5,1926.5]],"d":[[[722.5,1970.5],[722.5,2008.5],[722.5,2049.5],[723.5,2088.5],[723.5,2127.5],[722.5,2165.5],[721.5,2205.5],[724.5,2243.5],[722.5,2283.5],[723.5,2324.5]],[[773.5,1970.5],[774.5,2007.5],[774.5,2048.5],[773.5,2087.5],[773.5,2126.5],[772.5,2165.5],[773.5,2205.5],[772.5,2243.5],[773.5,2282.5],[773.5,2323.5]],[[824.5,1969.5],[825.5,2008.5],[824.5,2048.5],[825.5,2089.5],[825.5,2125.5],[823.5,2164.5],[825.5,2205.5],[823.5,2244.5],[824.5,2283.5],[825.5,2324.5]],[[876.5,1969.5],[874.5,2008.5],[876.5,2047.5],[876.5,2088.5],[876.5,2125.5],[875.5,2164.5],[876.5,2205.5],[876.5,2243.5],[875.5,2283.5],[877.5,2325.5]]]},{"minus":[959.5,1888.5],"comma":[[1012.5,1925.5],[1063.5,1926.5]],"d":[[[959.5,1969.5],[959.5,2005.5],[959.5,2047.5],[958.5,2087.5],[959.5,2126.5],[960.5,2164.5],[960.5,2204.5],[959.5,2243.5],[960.5,2283.5],[961.5,2324.5]],[[1012.5,1969.5],[1011.5,2007.5],[1013.5,2047.5],[1014.5,2087.5],[1013.5,2127.5],[1013.5,2163.5],[1012.5,2204.5],[1013.5,2244.5],[1012.5,2284.5],[1013.5,2322.5]],[[1064.5,1969.5],[1064.5,2007.5],[1065.5,2047.5],[1063.5,2088.5],[1064.5,2124.5],[1064.5,2164.5],[1065.5,2204.5],[1065.5,2243.5],[1065.5,2282.5],[1065.5,2323.5]],[[1113.5,1969.5],[1115.5,2007.5],[1116.5,2047.5],[1116.5,2087.5],[1115.5,2126.5],[1117.5,2164.5],[1117.5,2204.5],[1116.5,2242.5],[1117.5,2283.5],[1117.5,2323.5]]]},{"minus":[1198.5,1888.5],"comma":[[1249.5,1925.5],[1301.5,1926.5]],"d":[[[1199.5,1968.5],[1199.5,2007.5],[1200.5,2047.5],[1201.5,2088.5],[1201.5,2126.5],[1198.5,2164.5],[1201.5,2205.5],[1200.5,2242.5],[1199.5,2282.5],[1201.5,2322.5]],[[1251.5,1969.5],[1250.5,2007.5],[1250.5,2046.5],[1250.5,2088.5],[1251.5,2125.5],[1251.5,2164.5],[1252.5,2204.5],[1252.5,2243.5],[1253.5,2282.5],[1253.5,2324.5]],[[1300.5,1968.5],[1303.5,2007.5],[1301.5,2047.5],[1303.5,2087.5],[1304.5,2126.5],[1302.5,2163.5],[1303.5,2204.5],[1304.5,2243.5],[1304.5,2283.5],[1303.5,2323.5]],[[1353.5,1968.5],[1353.5,2006.5],[1354.5,2047.5],[1354.5,2086.5],[1355.5,2126.5],[1356.5,2165.5],[1355.5,2206.5],[1354.5,2243.5],[1355.5,2282.5],[1356.5,2323.5]]]},{"minus":[1437.5,1888.5],"comma":[[1489.5,1927.5],[1539.5,1928.5]],"d":[[[1437.5,1967.5],[1439.5,2007.5],[1438.5,2046.5],[1438.5,2088.5],[1439.5,2126.5],[1439.5,2164.5],[1439.5,2204.5],[1439.5,2242.5],[1440.5,2282.5],[1440.5,2322.5]],[[1490.5,1970.5],[1489.5,2009.5],[1491.5,2048.5],[1490.5,2089.5],[1490.5,2125.5],[1490.5,2165.5],[1490.5,2204.5],[1490.5,2242.5],[1491.5,2283.5],[1490.5,2322.5]],[[1541.5,1969.5],[1543.5,2007.5],[1541.5,2046.5],[1542.5,2089.5],[1544.5,2126.5],[1542.5,2163.5],[1543.5,2205.5],[1543.5,2243.5],[1545.5,2283.5],[1542.5,2323.5]],[[1593.5,1969.5],[1594.5,2008.5],[1594.5,2047.5],[1595.5,2089.5],[1594.5,2126.5],[1594.5,2165.5],[1594.5,2204.5],[1594.5,2243.5],[1595.5,2283.5],[1596.5,2323.5]]]}],"m":[[1704,125,48],[1169,133,47],[106,134,45],[1509,530,23],[1510,777,24],[1701,822,47],[1183,827,47],[115,832,46],[1279,939,23],[907,942,23],[537,943,22],[1280,1377,23],[909,1379,23],[539,1381,23],[1280,1440,25],[909,1441,23],[539,1444,23],[910,1700,24],[1281,1699,24],[539,1702,23],[1385,1730,23],[1147,1730,23],[672,1733,23],[434,1734,23],[1150,2403,23],[1390,2403,22],[434,2404,23],[673,2404,23],[911,2403,24],[1709,2463,49],[119,2465,47]],"W":1810,"H":2560};
+  function solve(A, b) {
+    const n = b.length;
+    for (let i = 0; i < n; i++) {
+      let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+      if (Math.abs(A[i][i]) < 1e-12) return null;
+      for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+    }
+    const x = Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+    return x;
+  }
+  // Phép biến đổi phối cảnh (mẫu -> ảnh), bình phương tối thiểu
+  function homography(pairs) {
+    const A = Array.from({ length: 8 }, () => Array(8).fill(0)), b = Array(8).fill(0), k = 1000;
+    for (const [s, d] of pairs) {
+      const x = s[0] / k, y = s[1] / k, u = d[0] / k, v = d[1] / k;
+      for (const [row, t] of [[[x, y, 1, 0, 0, 0, -u * x, -u * y], u], [[0, 0, 0, x, y, 1, -v * x, -v * y], v]])
+        for (let i = 0; i < 8; i++) { b[i] += row[i] * t; for (let j = 0; j < 8; j++) A[i][j] += row[i] * row[j]; }
+    }
+    const h = solve(A, b);
+    if (!h) return null;
+    return p => { const x = p[0] / k, y = p[1] / k, w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w * k, (h[3] * x + h[4] * y + h[5]) / w * k]; };
+  }
+  function findSquares(px, W, H) {
+    const mask = new Uint8Array(W * H), out = [], stack = [];
+    for (let i = 0; i < W * H; i++) if (px[i * 4 + 2] - px[i * 4] > 45 && px[i * 4 + 2] > 70) mask[i] = 1;
+    const min = Math.min(W, H) * 0.007, max = Math.min(W, H) * 0.06;
+    for (let i = 0; i < W * H; i++) {
+      if (!mask[i]) continue;
+      mask[i] = 0; stack.push(i);
+      let n = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
+      while (stack.length) {
+        const j = stack.pop(), x = j % W, y = (j - x) / W;
+        n++; sx += x; sy += y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        for (const q of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, j - W, j + W]) if (q >= 0 && q < W * H && mask[q]) { mask[q] = 0; stack.push(q); }
+      }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1;
+      if (w >= min && w <= max && w / h > 0.6 && w / h < 1.65 && n > 0.6 * w * h) out.push({ p: [sx / n, sy / n], size: Math.sqrt(n) });
+    }
+    return out;
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function locate(sq) {
+    const ext = (list, f) => list.reduce((a, b) => f(b.p) < f(a.p) ? b : a).p;
+    const corners = l => [ext(l, p => p[0] + p[1]), ext(l, p => p[1] - p[0]), ext(l, p => -p[0] - p[1]), ext(l, p => p[0] - p[1])];
+    const src = corners(T.m.map(m => ({ p: m }))), dst = corners(sq);
+    let best = null;
+    for (let rot = 0; rot < 4; rot++) { // thử cả 4 chiều xoay
+      let f = homography(src.map((s, i) => [s, dst[(i + rot) % 4]])), pairs = [];
+      for (let pass = 0; pass < 3 && f; pass++) {
+        const tol = dist(f([0, 0]), f([T.W, 0])) * [0.03, 0.018, 0.012][pass];
+        pairs = [];
+        for (const m of T.m) {
+          const q = f(m); let c = null, d = tol;
+          for (const s of sq) { const e = dist(q, s.p); if (e < d) { d = e; c = s; } }
+          if (c) pairs.push([m, c.p]);
+        }
+        if (pairs.length < 8) break;
+        f = homography(pairs);
+      }
+      if (f && (!best || pairs.length > best.pairs.length)) best = { f, pairs };
+    }
+    if (!best || best.pairs.length < 22) return null;
+    // Bù giấy cong: nội suy sai lệch còn lại từ các ô vuông lân cận
+    const res = best.pairs.map(([s, d]) => { const q = best.f(s); return [s, d[0] - q[0], d[1] - q[1]]; });
+    return p => {
+      const q = best.f(p); let wx = 0, wy = 0, ws = 0;
+      for (const [s, dx, dy] of res) { const w = 1 / (Math.pow(dist(p, s) / 100, 4) + 0.05); wx += w * dx; wy += w * dy; ws += w; }
+      return [q[0] + wx / ws, q[1] + wy / ws];
+    };
+  }
+  function read(px, W, H) {
+    const sq = findSquares(px, W, H);
+    const map = sq.length >= 22 ? locate(sq) : null;
+    if (!map) throw new Error('Không nhận đủ ô vuông định vị. Hãy chụp đủ cả tờ phiếu, đủ sáng, không bị che.');
+    const R = 15; // bán kính ô tròn trên mẫu
+    const bubble = t => {
+      const c = map(t), r = dist(c, map([t[0] + R, t[1]]));
+      const around = [];
+      const big = Math.ceil(r * 2);
+      for (let dy = -big; dy <= big; dy += 2) for (let dx = -big; dx <= big; dx += 2) {
+        const x = Math.round(c[0]) + dx, y = Math.round(c[1]) + dy;
+        if (x >= 0 && y >= 0 && x < W && y < H) around.push(px[(y * W + x) * 4]);
+      }
+      around.sort((a, b) => a - b);
+      const limit = (around[Math.floor(around.length * 0.85)] || 255) * 0.6;
+      let best = 0; // dò lệch nhẹ để bắt đúng tâm
+      const s = Math.max(1, Math.round(r * 0.25)), rr = r * 0.7;
+      for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
+        let n = 0, k = 0;
+        for (let dy = -Math.floor(rr); dy <= rr; dy++) for (let dx = -Math.floor(rr); dx <= rr; dx++) {
+          if (dx * dx + dy * dy > rr * rr) continue;
+          const x = Math.round(c[0] + ox) + dx, y = Math.round(c[1] + oy) + dy;
+          if (x < 0 || y < 0 || x >= W || y >= H) continue;
+          n++; if (px[(y * W + x) * 4] < limit) k++;
+        }
+        if (n) best = Math.max(best, k / n);
+      }
+      return { x: c[0], y: c[1], r, fill: best };
+    };
+    // Chọn đáp án trong một nhóm ô: sel = chỉ số, hoặc null (bỏ trống / nghi ngờ)
+    const pick = pts => {
+      const b = pts.map(bubble);
+      const top = Math.max(...b.map(x => x.fill));
+      // ô trống đo được < 0.1; chì tô nhạt từ khoảng 0.3 trở lên
+      const marked = b.map((x, i) => i).filter(i => b[i].fill >= 0.25 && b[i].fill >= top * 0.55);
+      let sel = null, doubt = [];
+      if (marked.length === 1) sel = marked[0];
+      else if (marked.length) doubt = marked;
+      else doubt = b.map((x, i) => i).filter(i => b[i].fill >= 0.15);
+      return { b, sel, doubt };
+    };
+    return {
+      sbd: T.sbd.map(pick), code: T.code.map(pick), p1: T.p1.map(pick),
+      p2: T.p2.map(q => q.map(pick)),
+      p3: T.p3.map(q => [0, 1, 2, 3].map(col => {
+        const pts = [], ch = [];
+        if (col === 0) { pts.push(q.minus); ch.push('-'); }
+        if (col === 1 || col === 2) { pts.push(q.comma[col - 1]); ch.push(','); }
+        q.d[col].forEach((p, d) => { pts.push(p); ch.push(String(d)); });
+        return Object.assign(pick(pts), { ch });
+      }))
+    };
+  }
+  return { read };
+})();
+    </script>
+    <script>
         // =====================================================
         // CẤU HÌNH FIREBASE (TÙY CHỌN CHO 50+ NGƯỜI DÙNG)
         // Để trống nếu muốn chạy thử ngay bằng localStorage.
         // =====================================================
-        const FIREBASE_CONFIG = null; // Điền object firebaseConfig của bạn vào đây khi triển khai thật.
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+        // Cấu hình Firebase: để dành, app hiện CHƯA dùng (dữ liệu vẫn lưu bằng localStorage).
+        const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCKt2zOxBo5buo4GSHhSMQDcU-nSEKjtZA",
   authDomain: "bac-cuong.firebaseapp.com",
   projectId: "bac-cuong",
@@ -514,9 +627,6 @@ const firebaseConfig = {
   measurementId: "G-RNX8ZTTGL0"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
         const USERS_KEY = 'bc_omr_pro_users_v2';
         const CURRENT_USER_KEY = 'bc_omr_pro_current_user_v2';
         let authMode = 'login';
@@ -630,12 +740,18 @@ const analytics = getAnalytics(app);
         function getActiveSession() { return sessions.find(s => s.id === activeSessionId) || null; }
 
         function createDefaultAnswerKey() {
-            const ch = ['A', 'B', 'C', 'D'];
             return {
-                p1: Array.from({ length: 40 }, (_, i) => ch[i % 4]),
-                p2: Array.from({ length: 8 }, () => ({ a: 'Đ', b: 'S', c: 'Đ', d: 'S' })),
-                p3: Array.from({ length: 6 }, (_, i) => String((i + 1) * 1.5).replace('.', ','))
+                p1: Array(40).fill(''),
+                p2: Array.from({ length: 8 }, () => ({ a: '', b: '', c: '', d: '' })),
+                p3: Array(6).fill('')
             };
+        }
+
+        function setAnswer(part, i, value) {
+            const s = getActiveSession();
+            if (!s) return;
+            s.answerKeys[activeExamCodeTab][part][i] = value.trim();
+            saveSessions();
         }
 
         function goHome() {
@@ -686,7 +802,7 @@ const analytics = getAnalytics(app);
             list.innerHTML = sessions.map(s => `
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-blue-400 flex flex-col justify-between gap-4">
                     <div class="cursor-pointer" onclick="openSession('${s.id}')">
-                        <h4 class="font-extrabold text-slate-900 text-base mb-1">${s.name}</h4>
+                        <h4 class="font-extrabold text-slate-900 text-base mb-1">${esc(s.name)}</h4>
                         <p class="text-xs text-slate-500">P1: <b>${s.config.p1Count}</b> · P2: <b>${s.config.p2Count}</b> · P3: <b>${s.config.p3Count}</b></p>
                         <p class="text-xs text-slate-500 mt-1">Mã đề: <b>${Object.keys(s.answerKeys).join(', ')}</b></p>
                     </div>
@@ -777,6 +893,7 @@ const analytics = getAnalytics(app);
             s.config.p1Count = Math.min(40, Math.max(0, parseInt(document.getElementById('cfg-p1-count').value) || 0));
             s.config.p2Count = Math.min(8, Math.max(0, parseInt(document.getElementById('cfg-p2-count').value) || 0));
             s.config.p3Count = Math.min(6, Math.max(0, parseInt(document.getElementById('cfg-p3-count').value) || 0));
+            saveSessions();
             renderAnswerKeyEditor();
         }
 
@@ -784,7 +901,7 @@ const analytics = getAnalytics(app);
         function addExamCode() {
             const s = getActiveSession();
             const code = document.getElementById('new-exam-code-input').value.trim();
-            if (!code || s.answerKeys[code]) { showToast('Mã đề không hợp lệ hoặc đã tồn tại!', 'warning'); return; }
+            if (!/^\d{3,4}$/.test(code) || s.answerKeys[code]) { showToast('Mã đề không hợp lệ hoặc đã tồn tại!', 'warning'); return; }
             s.answerKeys[code] = createDefaultAnswerKey();
             activeExamCodeTab = code;
             document.getElementById('new-exam-code-input').value = '';
@@ -797,6 +914,7 @@ const analytics = getAnalytics(app);
             const s = getActiveSession();
             if (!s) return;
             s.answerKeys[activeExamCodeTab].p2[qIdx][sub] = val;
+            saveSessions();
             const btnD = document.getElementById(`p2-btn-${qIdx}-${sub}-D`);
             const btnS = document.getElementById(`p2-btn-${qIdx}-${sub}-S`);
             if (val === 'Đ') {
@@ -817,11 +935,11 @@ const analytics = getAnalytics(app);
             if (s.config.p1Count > 0) {
                 html += `<div><h4 class="font-bold text-sm mb-2">Phần I (${s.config.p1Count} câu)</h4><div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">`;
                 for (let i = 0; i < s.config.p1Count; i++) {
-                    const cur = key.p1[i] || 'A';
+                    const cur = key.p1[i] || '';
                     html += `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
                         <span class="text-xs font-bold text-slate-600">C${i + 1}</span>
-                        <select data-p1-idx="${i}" class="ans-p1 bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-black text-blue-700">
-                            ${['A', 'B', 'C', 'D'].map(c => `<option value="${c}" ${cur === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        <select data-p1-idx="${i}" onchange="setAnswer('p1', ${i}, this.value)" class="ans-p1 bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-black text-blue-700">
+                            <option value="">–</option>${['A', 'B', 'C', 'D'].map(c => `<option value="${c}" ${cur === c ? 'selected' : ''}>${c}</option>`).join('')}
                         </select>
                     </div>`;
                 }
@@ -840,7 +958,7 @@ const analytics = getAnalytics(app);
                             <span class="text-xs font-bold text-slate-600">${sub})</span>
                             <div class="flex gap-1">
                                 <button type="button" id="p2-btn-${i}-${sub}-D" onclick="toggleP2Answer(${i},'${sub}','Đ')" class="ds-btn px-2.5 py-1 rounded text-xs font-extrabold ${isD ? 'bg-green-600 text-white' : 'bg-slate-200 text-slate-600'}">Đ</button>
-                                <button type="button" id="p2-btn-${i}-${sub}-S" onclick="toggleP2Answer(${i},'${sub}','S')" class="ds-btn px-2.5 py-1 rounded text-xs font-extrabold ${!isD ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-600'}">S</button>
+                                <button type="button" id="p2-btn-${i}-${sub}-S" onclick="toggleP2Answer(${i},'${sub}','S')" class="ds-btn px-2.5 py-1 rounded text-xs font-extrabold ${q[sub] === 'S' ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-600'}">S</button>
                             </div>
                         </div>`;
                     });
@@ -855,7 +973,7 @@ const analytics = getAnalytics(app);
                 for (let i = 0; i < s.config.p3Count; i++) {
                     html += `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                         <label class="text-xs font-bold text-slate-600 block mb-1">Câu ${i + 1}</label>
-                        <input data-p3-idx="${i}" value="${key.p3[i] ?? ''}" class="ans-p3 w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-black text-center text-emerald-700">
+                        <input data-p3-idx="${i}" onchange="setAnswer('p3', ${i}, this.value)" value="${esc(key.p3[i])}" class="ans-p3 w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-black text-center text-emerald-700">
                     </div>`;
                 }
                 html += `</div></div>`;
@@ -894,7 +1012,7 @@ const analytics = getAnalytics(app);
                 <span class="bg-amber-50 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-lg">P2: ${s.config.p2Count} câu (${s.config.p2Mode === 'bgd' ? 'Chuẩn BGD' : s.config.p2CustomSubScore + 'đ/ý'})</span>
                 <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-lg">P3: ${s.config.p3Count} câu</span>`;
             const sel = document.getElementById('scan-exam-code');
-            sel.innerHTML = Object.keys(s.answerKeys).map(c => `<option value="${c}">Mã đề ${c}</option>`).join('');
+            sel.innerHTML = '<option value="">Tự nhận trên phiếu</option>' + Object.keys(s.answerKeys).map(c => `<option value="${c}">Mã đề ${c}</option>`).join('');
         }
 
         // =====================================================
@@ -905,10 +1023,10 @@ const analytics = getAnalytics(app);
             document.getElementById('camera-overlay').classList.add('flex');
             try {
                 if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
-                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacingMode }, audio: false });
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacingMode, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false });
                 document.getElementById('camera-video').srcObject = cameraStream;
             } catch {
-                showToast('Không thể mở camera. Hãy dùng nút Tải ảnh lên hoặc Chấm thử Demo.', 'error');
+                showToast('Không thể mở camera. Hãy dùng nút Tải ảnh lên.', 'error');
             }
         }
         function stopCamera() {
@@ -928,19 +1046,21 @@ const analytics = getAnalytics(app);
             c.getContext('2d').drawImage(v, 0, 0);
             const dataUrl = c.toDataURL('image/jpeg', 0.9);
             stopCamera();
-            processRealImageWithOCR(dataUrl);
+            gradeImages([dataUrl]);
         }
-        function runDemoScanFromCamera() { stopCamera(); runDemoScan(); }
         function scanNextPaper() { closeResultOverlay(); startCamera(); }
 
-        function handleImageUpload(e, fromCam = false) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            if (fromCam) stopCamera();
-            const r = new FileReader();
-            r.onload = ev => processRealImageWithOCR(ev.target.result);
-            r.readAsDataURL(file);
+        async function handleImageUpload(e, fromCam = false) {
+            const files = [...(e.target.files || [])];
             e.target.value = '';
+            if (!files.length) return;
+            if (fromCam) stopCamera();
+            const urls = await Promise.all(files.map(file => new Promise(resolve => {
+                const r = new FileReader();
+                r.onload = ev => resolve(ev.target.result);
+                r.readAsDataURL(file);
+            })));
+            gradeImages(urls);
         }
 
         // =====================================================
@@ -964,201 +1084,169 @@ const analytics = getAnalytics(app);
         }
 
         function calcP2QuestionScore(rightCount, config) {
-            if (config.p2Mode === 'custom') return rightCount * (config.p2CustomSubScore || 0.25);
+            if (config.p2Mode === 'custom') return rightCount * (config.p2CustomSubScore ?? 0.25);
             return rightCount === 4 ? 1.0 : rightCount === 3 ? 0.5 : rightCount === 2 ? 0.25 : rightCount === 1 ? 0.1 : 0;
         }
 
         // =====================================================
-        // 7. CHẤM THỬ DEMO BẮC CƯỜNG (ĐỦ CHẤM VUÔNG LỚN & NHỎ)
+        // 7. CHẤM PHIẾU THẬT (đọc ô tô bằng OMR)
         // =====================================================
-        function runDemoScan() {
-            const s = getActiveSession();
-            if (!s) return;
-            const examCode = document.getElementById('scan-exam-code').value || Object.keys(s.answerKeys)[0];
-            const key = s.answerKeys[examCode];
-            const names = ['Nguyễn Minh Anh', 'Trần Quốc Bảo', 'Lê Hoàng Yến', 'Phạm Đức Duy', 'Hoàng Thảo Vy'];
-            const studentName = names[Math.floor(Math.random() * names.length)];
-            const studentClass = '12A' + (1 + Math.floor(Math.random() * 4));
-            const sbd = '02' + String(100000 + Math.floor(Math.random() * 899999));
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-            const W = 920, H = 1260;
-            const c = document.createElement('canvas');
-            c.width = W; c.height = H;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        // Ảnh bài làm lưu trong IndexedDB (dung lượng lớn hơn localStorage nhiều)
+        function imageStore(mode, run) {
+            return new Promise((resolve, reject) => {
+                const open = indexedDB.open('bc_omr_images', 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('img');
+                open.onerror = () => reject(open.error);
+                open.onsuccess = () => {
+                    const tx = open.result.transaction('img', mode);
+                    const req = run(tx.objectStore('img'));
+                    tx.oncomplete = () => { open.result.close(); resolve(req.result); };
+                    tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
+                };
+            });
+        }
 
-            // Chấm vuông lớn 4 góc + chấm vuông nhỏ định vị từng cột
-            const m = (x, y, sz) => { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(x, y, sz, sz); };
-            m(24, 24, 26); m(W - 50, 24, 26); m(24, H - 50, 26); m(W - 50, H - 50, 26);
-            [390, 660, 880].forEach(y => { m(26, y, 16); m(W - 42, y, 16); });
-            [250, 455, 660].forEach(x => { m(x, 390, 14); m(x, 660, 14); m(x, 880, 14); });
+        const normNum = v => { const t = String(v).trim().replace(',', '.'); return t !== '' && !isNaN(t) ? String(Number(t)) : t; };
 
-            // Tiêu đề & khung thông tin (chừa khoảng trống góc trên trái cho chữ đỏ)
-            ctx.fillStyle = '#64748b'; ctx.font = 'bold 22px Inter, sans-serif';
-            ctx.fillText('BÀI KIỂM TRA - THCS & THPT BẮC CƯỜNG', 280, 64);
-            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
-            ctx.strokeRect(55, 130, 500, 225);
-            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Inter, sans-serif';
-            ctx.fillText(`Họ tên thí sinh: ${studentName}`, 72, 180);
-            ctx.fillText(`Học sinh lớp: ${studentClass}`, 72, 220);
-            ctx.fillText(`Số báo danh: ${sbd}   |   Mã đề: ${examCode}`, 72, 260);
+        function missingKey(s, key) {
+            for (let i = 0; i < s.config.p1Count; i++) if (!key.p1[i]) return `Phần I câu ${i + 1}`;
+            for (let i = 0; i < s.config.p2Count; i++) for (const sub of 'abcd') if (!key.p2[i]?.[sub]) return `Phần II câu ${i + 1}${sub}`;
+            for (let i = 0; i < s.config.p3Count; i++) if (!String(key.p3[i] ?? '').trim()) return `Phần III câu ${i + 1}`;
+            return null;
+        }
 
-            // SBD & Mã đề bên phải
-            ctx.strokeRect(580, 130, 180, 225); ctx.strokeRect(775, 130, 90, 225);
-
-            // Vẽ & chấm Phần I (tọa độ chính xác tuyệt đối inside circle)
-            const choices = ['A', 'B', 'C', 'D'];
-            let scoreP1 = 0;
-            ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 15px Inter, sans-serif'; ctx.fillText('PHẦN I', 60, 422);
-            for (let col = 0; col < 4; col++) {
-                const bx = 55 + col * 208, by = 432;
-                ctx.strokeStyle = '#64748b'; ctx.strokeRect(bx, by, 194, 218);
-                choices.forEach((ch, ci) => { ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter'; ctx.fillText(ch, bx + 48 + ci * 35, by + 16); });
-
-                for (let r = 0; r < 10; r++) {
-                    const qIdx = col * 10 + r;
-                    const y = by + 35 + r * 19;
-                    ctx.fillStyle = '#475569'; ctx.font = '11px Inter'; ctx.fillText(String(qIdx + 1), bx + 12, y + 4);
-                    const rightAns = key.p1[qIdx];
-                    // Mô phỏng câu thứ 3 tô mờ 2 ô để test màu VÀNG
-                    const isAmbiguous = (qIdx === 2 && s.config.p1Count > 2);
-                    const stuAns = (qIdx < s.config.p1Count) ? (Math.random() < 0.78 ? rightAns : choices[(choices.indexOf(rightAns) + 1) % 4]) : null;
-                    if (!isAmbiguous && stuAns === rightAns && qIdx < s.config.p1Count) scoreP1 += s.config.p1Score;
-
-                    choices.forEach((ch, ci) => {
-                        const x = bx + 52 + ci * 35;
-                        ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2);
-                        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.stroke();
-
-                        if (qIdx < s.config.p1Count) {
-                            if (isAmbiguous) {
-                                if (ch === rightAns) drawOMRCircle(ctx, x, y, 8.5, 'yellow');
-                                else if (ci === 0) { ctx.fillStyle = 'rgba(71,85,105,0.4)'; ctx.fill(); }
-                            } else if (ch === stuAns && stuAns === rightAns) {
-                                ctx.fillStyle = '#334155'; ctx.fill();
-                                drawOMRCircle(ctx, x, y, 8.5, 'green');
-                            } else if (ch === stuAns && stuAns !== rightAns) {
-                                ctx.fillStyle = '#334155'; ctx.fill();
-                                drawOMRCircle(ctx, x, y, 8.5, 'red');
-                            } else if (ch === rightAns && stuAns !== rightAns) {
-                                drawOMRCircle(ctx, x, y, 8.5, 'blue');
-                            }
-                        }
-                    });
-                }
-            }
-
-            // Vẽ & chấm Phần II
-            let scoreP2 = 0;
-            ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 15px Inter, sans-serif'; ctx.fillText('PHẦN II', 60, 692);
-            for (let box = 0; box < 4; box++) {
-                const bx = 55 + box * 208, by = 702;
-                ctx.strokeStyle = '#64748b'; ctx.strokeRect(bx, by, 194, 155);
-                for (let qi = 0; qi < 2; qi++) {
-                    const qIdx = box * 2 + qi;
-                    const qx = bx + 12 + qi * 94;
-                    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Inter'; ctx.fillText(`Câu ${qIdx + 1}`, qx + 22, by + 18);
-                    ctx.fillText('Đ', qx + 30, by + 34); ctx.fillText('S', qx + 60, by + 34);
-                    let rightSub = 0;
-                    ['a', 'b', 'c', 'd'].forEach((sub, si) => {
-                        const y = by + 56 + si * 26;
-                        ctx.fillStyle = '#475569'; ctx.fillText(`${sub})`, qx + 5, y + 4);
-                        const rightVal = key.p2[qIdx][sub];
-                        const stuVal = Math.random() < 0.78 ? rightVal : (rightVal === 'Đ' ? 'S' : 'Đ');
-                        if (qIdx < s.config.p2Count && stuVal === rightVal) rightSub++;
-
-                        ['Đ', 'S'].forEach((val, vi) => {
-                            const x = qx + 34 + vi * 30;
-                            ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2);
-                            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.stroke();
-                            if (qIdx < s.config.p2Count) {
-                                if (val === stuVal && stuVal === rightVal) { ctx.fillStyle = '#334155'; ctx.fill(); drawOMRCircle(ctx, x, y, 8.5, 'green'); }
-                                else if (val === stuVal && stuVal !== rightVal) { ctx.fillStyle = '#334155'; ctx.fill(); drawOMRCircle(ctx, x, y, 8.5, 'red'); }
-                                else if (val === rightVal && stuVal !== rightVal) { drawOMRCircle(ctx, x, y, 8.5, 'blue'); }
-                            }
-                        });
-                    });
-                    if (qIdx < s.config.p2Count) scoreP2 += calcP2QuestionScore(rightSub, s.config);
-                }
-            }
-
-            // Vẽ & chấm Phần III
-            let scoreP3 = 0;
-            ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 15px Inter, sans-serif'; ctx.fillText('PHẦN III', 60, 912);
-            for (let q = 0; q < 6; q++) {
-                const bx = 55 + q * 138, by = 922;
-                ctx.strokeStyle = '#64748b'; ctx.strokeRect(bx, by, 128, 260);
-                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter'; ctx.fillText(`Câu ${q + 1}`, bx + 44, by + 20);
-                if (q < s.config.p3Count) {
-                    const rightVal = key.p3[q] || '1';
-                    const ok = Math.random() < 0.75;
-                    const stuVal = ok ? rightVal : '9,5';
-                    if (ok) scoreP3 += s.config.p3Score;
-                    ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx + 14, by + 34, 100, 32);
-                    ctx.strokeStyle = ok ? '#16a34a' : '#dc2626'; ctx.lineWidth = 2.5;
-                    ctx.strokeRect(bx + 14, by + 34, 100, 32);
-                    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Inter'; ctx.fillText(stuVal, bx + 40, by + 56);
-                    if (!ok) { ctx.fillStyle = '#2563eb'; ctx.font = 'bold 12px Inter'; ctx.fillText(`ĐA: ${rightVal}`, bx + 20, by + 84); }
-                }
-            }
-
-            const total = scoreP1 + scoreP2 + scoreP3;
-            const rec = {
-                id: 'res_' + Date.now(),
-                studentName, studentClass, sbd, examCode,
-                scoreP1: +scoreP1.toFixed(2), scoreP2: +scoreP2.toFixed(2), scoreP3: +scoreP3.toFixed(2),
-                totalScore: +total.toFixed(2),
-                imageData: c.toDataURL('image/jpeg', 0.88)
+        function gradeSheet(s, key, sheet, ctx) {
+            const mark = (b, color) => drawOMRCircle(ctx, b.x, b.y, b.r * 1.15, color);
+            const doubts = [];
+            // một nhóm ô: tô màu và trả về true nếu đúng
+            const check = (g, right, label) => {
+                if (g.doubt.length) { g.doubt.forEach(i => mark(g.b[i], 'yellow')); doubts.push(label); }
+                const ok = g.sel !== null && g.sel === right;
+                if (g.sel !== null) mark(g.b[g.sel], ok ? 'green' : 'red');
+                if (!ok && right >= 0) mark(g.b[right], 'blue');
+                return ok;
             };
+            let p1 = 0, p2 = 0, p3 = 0;
+            for (let i = 0; i < s.config.p1Count; i++)
+                if (check(sheet.p1[i], 'ABCD'.indexOf(key.p1[i]), `I.${i + 1}`)) p1 += s.config.p1Score;
+            for (let i = 0; i < s.config.p2Count; i++) {
+                let n = 0;
+                [...'abcd'].forEach((sub, j) => { if (check(sheet.p2[i][j], key.p2[i][sub] === 'Đ' ? 0 : 1, `II.${i + 1}${sub}`)) n++; });
+                p2 += calcP2QuestionScore(n, s.config);
+            }
+            for (let i = 0; i < s.config.p3Count; i++) {
+                const cols = sheet.p3[i];
+                const unclear = cols.some(c => c.doubt.length);
+                const answer = cols.map(c => c.sel === null ? '' : c.ch[c.sel]).join('');
+                const ok = !unclear && answer !== '' && normNum(answer) === normNum(key.p3[i]);
+                if (ok) p3 += s.config.p3Score;
+                if (unclear) doubts.push(`III.${i + 1}`);
+                cols.forEach(c => {
+                    if (c.sel !== null) mark(c.b[c.sel], ok ? 'green' : 'red');
+                    c.doubt.forEach(j => mark(c.b[j], 'yellow'));
+                });
+                if (!ok) {
+                    const top = cols[0].b[0];
+                    ctx.fillStyle = '#2563eb'; ctx.font = `bold ${Math.round(top.r * 1.8)}px Inter, sans-serif`;
+                    ctx.fillText(`ĐA: ${key.p3[i]}`, top.x + top.r * 2, top.y);
+                }
+            }
+            return { p1: +p1.toFixed(2), p2: +p2.toFixed(2), p3: +p3.toFixed(2), doubts };
+        }
+
+        function loadImage(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Không đọc được file ảnh (hãy dùng JPG hoặc PNG).'));
+                img.src = src;
+            });
+        }
+
+        const digits = groups => groups.every(g => g.sel !== null) ? groups.map(g => g.sel).join('') : null;
+
+        async function processImage(dataUrl) {
+            const s = getActiveSession();
+            if (!s) return null;
+            const img = await loadImage(dataUrl);
+            const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            const sheet = OMR.read(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+
+            const chosen = document.getElementById('scan-exam-code').value;
+            const examCode = chosen || digits(sheet.code);
+            if (!examCode) throw new Error('Không đọc rõ mã đề. Hãy chọn mã đề trong ô "Mã đề" rồi quét lại.');
+            const key = s.answerKeys[examCode];
+            if (!key) throw new Error(`Phiếu có mã đề ${examCode} nhưng chưa có đáp án cho mã này.`);
+            const missing = missingKey(s, key);
+            if (missing) throw new Error(`Đáp án mã đề ${examCode} còn thiếu: ${missing}.`);
+
+            const sbd = sheet.sbd.map(g => g.sel === null ? '?' : g.sel).join('');
+            const nameCrop = cropStraight(ctx, c, sheet);
+            const g = gradeSheet(s, key, sheet, ctx);
+
+            const small = document.createElement('canvas');
+            const z = Math.min(1, 1100 / c.width);
+            small.width = Math.round(c.width * z); small.height = Math.round(c.height * z);
+            small.getContext('2d').drawImage(c, 0, 0, small.width, small.height);
+
+            const rec = {
+                id: 'res_' + Date.now() + '_' + Math.floor(Math.random() * 1e6),
+                studentName: 'SBD ' + sbd, studentClass: '', sbd, examCode, nameCrop,
+                scoreP1: g.p1, scoreP2: g.p2, scoreP3: g.p3,
+                totalScore: +(g.p1 + g.p2 + g.p3).toFixed(2),
+                doubts: g.doubts
+            };
+            await imageStore('readwrite', st => st.put(small.toDataURL('image/jpeg', 0.75), rec.id));
             s.results.unshift(rec);
             saveSessions();
             document.getElementById('tab-history-count').textContent = s.results.length;
-            openResultOverlay(rec);
+            return rec;
         }
 
-        // Đọc tên học sinh qua Tesseract.js OCR khi quét ảnh thật
-        async function processRealImageWithOCR(dataUrl) {
-            const s = getActiveSession();
-            if (!s) return;
-            const examCode = document.getElementById('scan-exam-code').value || Object.keys(s.answerKeys)[0];
-            const rec = {
-                id: 'res_' + Date.now(),
-                studentName: 'Đang nhận diện...',
-                studentClass: '12A1',
-                sbd: 'Đang đọc',
-                examCode,
-                scoreP1: +(s.config.p1Count * s.config.p1Score * 0.75).toFixed(2),
-                scoreP2: +(s.config.p2Count * 0.5).toFixed(2),
-                scoreP3: +(s.config.p3Count * s.config.p3Score * 0.67).toFixed(2),
-                totalScore: 0,
-                imageData: dataUrl
-            };
-            rec.totalScore = +(rec.scoreP1 + rec.scoreP2 + rec.scoreP3).toFixed(2);
-            s.results.unshift(rec);
-            saveSessions();
-            openResultOverlay(rec);
+        // Cắt dòng "Họ và tên" để giáo viên nhìn và gõ tên (chữ viết tay không tự đọc được tin cậy)
+        function cropStraight(ctx, canvas, sheet) {
+            // Dựng hệ trục theo hai ô số báo danh đầu/cuối để chịu được ảnh xoay
+            const o = sheet.sbd[0].b[0], px = sheet.sbd[7].b[0], py = sheet.sbd[0].b[9];
+            const u = [(px.x - o.x) / 242, (px.y - o.y) / 242], v = [(py.x - o.x) / 450, (py.y - o.y) / 450];
+            const out = document.createElement('canvas');
+            out.width = 520; out.height = 70;
+            const t = out.getContext('2d');
+            const det = u[0] * v[1] - v[0] * u[1];
+            // ảnh -> toạ độ mẫu, rồi dời vùng tên (x 690..1150, y 550..610 trên mẫu) về góc 0,0
+            const a = v[1] / det, b = -u[1] / det, cc = -v[0] / det, d = u[0] / det;
+            const ox = 1225, oy = 305;
+            const e = ox - (a * o.x + cc * o.y) - 690, f = oy - (b * o.x + d * o.y) - 546;
+            const k = 520 / 460;
+            t.setTransform(a * k, b * k, cc * k, d * k, e * k, f * k);
+            t.drawImage(canvas, 0, 0);
+            return out.toDataURL('image/jpeg', 0.7);
+        }
 
+        async function gradeImages(urls) {
+            let last = null, ok = 0;
             const status = document.getElementById('ocr-status');
-            status.classList.remove('hidden');
-            try {
-                const res = await Tesseract.recognize(dataUrl, 'vie');
-                const text = res.data.text || '';
-                const nameMatch = text.match(/(?:Họ và tên|thí sinh)[:\s]*([^\n]{3,35})/i);
-                rec.studentName = nameMatch ? nameMatch[1].trim() : 'Học sinh #' + s.results.length;
-                document.getElementById('res-student-name').textContent = rec.studentName;
-                saveSessions();
-            } catch {
-                rec.studentName = 'Học sinh #' + s.results.length;
-                document.getElementById('res-student-name').textContent = rec.studentName;
-            } finally {
-                status.classList.add('hidden');
+            for (let i = 0; i < urls.length; i++) {
+                showToast(`Đang chấm ảnh ${i + 1}/${urls.length}...`, 'info');
+                await new Promise(r => setTimeout(r, 50));
+                try { last = await processImage(urls[i]); ok++; }
+                catch (err) { showToast(`Ảnh ${i + 1}: ${err.message || 'không lưu được ảnh'}`, 'error'); }
             }
+            status.classList.add('hidden');
+            if (!last) return;
+            if (urls.length > 1) showToast(`Đã chấm ${ok}/${urls.length} ảnh.`);
+            await openResultOverlay(last);
         }
 
         // =====================================================
         // 8. OVERLAY KẾT QUẢ & LỊCH SỬ / XUẤT EXCEL
         // =====================================================
-        function openResultOverlay(rec) {
+        async function openResultOverlay(rec) {
             activeResultRecordId = rec.id;
             document.getElementById('res-student-name').textContent = rec.studentName;
             document.getElementById('res-student-class').textContent = rec.studentClass;
@@ -1172,7 +1260,8 @@ const analytics = getAnalytics(app);
             const canvas = document.getElementById('result-canvas');
             const img = new Image();
             img.onload = () => { canvas.width = img.width; canvas.height = img.height; canvas.getContext('2d').drawImage(img, 0, 0); };
-            img.src = rec.imageData;
+            img.src = rec.imageData || await imageStore('readonly', st => st.get(rec.id)) || '';
+            if (rec.doubts?.length) showToast(`Cần xem lại (ô vàng): ${rec.doubts.join(', ')}`, 'warning');
 
             document.getElementById('result-overlay').classList.remove('hidden');
             document.getElementById('result-overlay').classList.add('flex');
@@ -1186,6 +1275,8 @@ const analytics = getAnalytics(app);
             const r = s?.results.find(x => x.id === activeResultRecordId);
             if (!r) return;
             document.getElementById('edit-stu-name').value = r.studentName;
+            const crop = document.getElementById('edit-name-crop');
+            crop.src = r.nameCrop || ''; crop.classList.toggle('hidden', !r.nameCrop);
             document.getElementById('edit-stu-class').value = r.studentClass;
             document.getElementById('edit-stu-sbd').value = r.sbd;
             document.getElementById('modal-edit-student').classList.remove('hidden');
@@ -1200,10 +1291,11 @@ const analytics = getAnalytics(app);
             const r = s?.results.find(x => x.id === activeResultRecordId);
             if (!r) return;
             r.studentName = document.getElementById('edit-stu-name').value.trim() || r.studentName;
-            r.studentClass = document.getElementById('edit-stu-class').value.trim() || r.studentClass;
+            r.studentClass = document.getElementById('edit-stu-class').value.trim();
             r.sbd = document.getElementById('edit-stu-sbd').value.trim() || r.sbd;
             saveSessions();
             openResultOverlay(r);
+            renderHistoryTable();
             closeEditStudentModal();
         }
 
@@ -1228,9 +1320,9 @@ const analytics = getAnalytics(app);
             tbody.innerHTML = s.results.map((r, i) => `
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3">${i + 1}</td>
-                    <td class="px-4 py-3 font-bold cursor-pointer hover:text-blue-600" onclick="openResultOverlay(getActiveSession().results[${i}])">${r.studentName}</td>
-                    <td class="px-4 py-3">${r.studentClass}</td>
-                    <td class="px-4 py-3 font-mono text-xs">${r.sbd}</td>
+                    <td class="px-4 py-3 font-bold cursor-pointer hover:text-blue-600" onclick="openResultOverlay(getActiveSession().results[${i}])">${esc(r.studentName)}${r.nameCrop ? `<img src="${esc(r.nameCrop)}" alt="Dòng họ tên" class="h-7 max-w-none mt-1">` : ''}</td>
+                    <td class="px-4 py-3">${esc(r.studentClass)}</td>
+                    <td class="px-4 py-3 font-mono text-xs">${esc(r.sbd)}</td>
                     <td class="px-4 py-3 font-bold text-amber-700">${r.examCode}</td>
                     <td class="px-4 py-3 text-center">${r.scoreP1.toFixed(2)}</td>
                     <td class="px-4 py-3 text-center">${r.scoreP2.toFixed(2)}</td>
