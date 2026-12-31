@@ -101,7 +101,10 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu</label>
                     <input id="auth-password" type="password" required placeholder="Mật khẩu" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
-                <button type="button" onclick="resetPassword()" class="text-xs font-semibold text-blue-600">Quên mật khẩu?</button>
+                <div id="forgot-wrap" class="text-right">
+                    <button type="button" id="forgot-btn" onclick="resetPassword()" class="text-sm font-bold text-blue-600 hover:underline">Quên mật khẩu?</button>
+                    <p id="reset-note" class="hidden mt-2 text-left text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
+                </div>
                 <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-500/25 active:scale-[0.98]">
                     Đăng nhập hệ thống
                 </button>
@@ -432,9 +435,14 @@
             <div id="ocr-status" class="text-[11px] text-cyan-300 font-semibold hidden">
                 <i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang chấm...
             </div>
-            <button onclick="editCurrentStudentInfo()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-pen"></i> Sửa tên / SBD
-            </button>
+            <div class="flex items-center gap-2">
+                <button onclick="editCurrentStudentInfo()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen"></i> Sửa tên / SBD
+                </button>
+                <button id="btn-discard" onclick="discardCurrentResult()" class="hidden px-3 py-1.5 rounded-xl bg-red-600 text-xs font-bold items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i> Hủy bài này
+                </button>
+            </div>
         </div>
 
         <div class="relative flex-1 overflow-auto flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-900">
@@ -442,7 +450,7 @@
                 <canvas id="result-canvas" class="block max-w-full h-auto"></canvas>
 
                 <!-- CHỈ HIỆN CÁC DÒNG CHỮ MÀU ĐỎ ĐẬM (#dc2626), VIỀN TRẮNG MẢNH, KHÔNG KHUNG NỀN ĐEN -->
-                <div onclick="editCurrentStudentInfo()" class="cursor-pointer absolute top-2 left-3 sm:top-3 sm:left-4 z-10 leading-snug text-xs sm:text-sm score-text-red select-none">
+                <div id="result-info" onclick="editCurrentStudentInfo()" class="cursor-pointer absolute top-2 left-3 sm:top-3 sm:left-4 z-10 leading-snug text-xs sm:text-sm score-text-red select-none">
                     <div>Họ tên: <span id="res-student-name"></span></div>
                     <div>Lớp: <span id="res-student-class"></span> | SBD: <span id="res-student-sbd"></span> | Mã đề: <span id="res-exam-code"></span></div>
                     <div>P1: <span id="res-score-p1">2.50</span> | P2: <span id="res-score-p2">3.00</span> | P3: <span id="res-score-p3">2.50</span></div>
@@ -451,7 +459,16 @@
             </div>
         </div>
 
-        <div class="bg-slate-950 border-t border-slate-800 py-3 px-4 flex items-center justify-center gap-4 shrink-0">
+        <div class="bg-slate-950 border-t border-slate-800 pt-3 px-4 flex items-center justify-center gap-2 shrink-0">
+            <button id="btn-toggle-image" onclick="toggleResultImage()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-image"></i> <span id="toggle-image-label">Xem ảnh gốc</span>
+            </button>
+            <button onclick="downloadResultImages()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-download"></i> Tải 2 ảnh
+            </button>
+        </div>
+
+        <div class="bg-slate-950 py-3 px-4 flex items-center justify-center gap-4 shrink-0">
             <button onclick="closeResultOverlay(); switchTab('history');" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
                 <i class="fa-solid fa-table-list"></i> Bảng điểm
             </button>
@@ -815,6 +832,8 @@ const OMR = (() => {
             authMode = mode;
             const isReg = mode === 'register';
             document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
+            document.getElementById('forgot-wrap').classList.toggle('hidden', isReg);
+            document.getElementById('reset-note').classList.add('hidden');
             document.getElementById('auth-submit-btn').textContent = isReg ? 'Tạo tài khoản giáo viên' : 'Đăng nhập hệ thống';
             document.getElementById('auth-tab-login').className = !isReg ? 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-blue-700 shadow-sm' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600';
             document.getElementById('auth-tab-register').className = isReg ? 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-blue-700 shadow-sm' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600';
@@ -853,12 +872,17 @@ const OMR = (() => {
         }
 
         async function resetPassword() {
+            if (!auth) return;
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
-            if (!email) { showToast('Nhập email trước, rồi bấm "Quên mật khẩu".', 'warning'); return; }
+            if (!email) { showToast('Nhập email vào ô Email, rồi bấm "Quên mật khẩu".', 'warning'); document.getElementById('auth-email').focus(); return; }
+            const btn = document.getElementById('forgot-btn'), note = document.getElementById('reset-note');
+            btn.disabled = true;
             try {
                 await auth.sendPasswordResetEmail(email);
-                showToast('Nếu email đã đăng ký, thư đặt lại mật khẩu đã được gửi.', 'info');
+                note.textContent = `Nếu ${email} đã đăng ký, thư đặt lại mật khẩu đã được gửi. Mở thư (xem cả mục Spam), bấm liên kết, đặt mật khẩu mới (ít nhất 8 ký tự) rồi quay lại đăng nhập.`;
+                note.classList.remove('hidden');
             } catch (err) { showToast(authMessage(err), 'error'); }
+            finally { setTimeout(() => btn.disabled = false, 30000); }
         }
 
         const filesRef = () => db.collection('users').doc(currentUser.id).collection('files');
@@ -1048,7 +1072,7 @@ const OMR = (() => {
                     const snap = await resultsRef(id).get();
                     for (const d of snap.docs) {
                         d.ref.delete().catch(cloudError);
-                        imageStore('readwrite', st => st.delete(d.id)).catch(() => {});
+                        deleteImages(d.id);
                     }
                     filesRef().doc(id).delete().catch(cloudError);
                     sessions = sessions.filter(s => s.id !== id);
@@ -1248,7 +1272,7 @@ const OMR = (() => {
             c.getContext('2d').drawImage(v, 0, 0);
             const dataUrl = c.toDataURL('image/jpeg', 0.9);
             stopCamera();
-            gradeImages([dataUrl]);
+            gradeImages([dataUrl], true);
         }
         function scanNextPaper() { closeResultOverlay(); startCamera(); }
 
@@ -1262,7 +1286,7 @@ const OMR = (() => {
                 r.onload = ev => resolve(ev.target.result);
                 r.readAsDataURL(file);
             })));
-            gradeImages(urls);
+            gradeImages(urls, fromCam);
         }
 
         // =====================================================
@@ -1397,6 +1421,11 @@ const OMR = (() => {
             if (needed.some(g => g.b.some(b => b.out))) throw new Error('Ảnh bị cắt mất một phần bài làm. Hãy chụp lại đủ cả tờ phiếu.');
             const sbd = sheet.sbd.map(g => g.sel === null ? '?' : g.sel).join('');
             const nameCrop = cropName(pixels, c.width, c.height, sheet.map);
+            // Chụp lại bản gốc TRƯỚC khi tô màu chấm lên
+            const rawCanvas = document.createElement('canvas');
+            const rz = Math.min(1, 1600 / Math.max(c.width, c.height));
+            rawCanvas.width = Math.round(c.width * rz); rawCanvas.height = Math.round(c.height * rz);
+            rawCanvas.getContext('2d').drawImage(c, 0, 0, rawCanvas.width, rawCanvas.height);
             const g = gradeSheet(s, key, sheet, ctx);
             // tô xanh lá các ô số báo danh và mã đề máy đã đọc được
             [...sheet.sbd, ...sheet.code].forEach(col => {
@@ -1418,6 +1447,7 @@ const OMR = (() => {
                 doubts: g.doubts
             };
             await imageStore('readwrite', st => st.put(small.toDataURL('image/jpeg', 0.75), rec.id));
+            await imageStore('readwrite', st => st.put(rawCanvas.toDataURL('image/jpeg', 0.85), rec.id + '_raw'));
             s.results.unshift(rec);
             resultsRef(s.id).doc(rec.id).set(rec).catch(cloudError);
             document.getElementById('tab-history-count').textContent = s.results.length;
@@ -1536,7 +1566,9 @@ const OMR = (() => {
             return out.toDataURL('image/jpeg', 0.75);
         }
 
-        async function gradeImages(urls) {
+        let scannedByCamera = false;
+        async function gradeImages(urls, fromCamera = false) {
+            scannedByCamera = fromCamera;
             let last = null, ok = 0;
             const status = document.getElementById('ocr-status');
             for (let i = 0; i < urls.length; i++) {
@@ -1548,14 +1580,22 @@ const OMR = (() => {
             status.classList.add('hidden');
             if (!last) return;
             if (urls.length > 1) showToast(`Đã chấm ${ok}/${urls.length} ảnh.`);
-            await openResultOverlay(last);
+            await openResultOverlay(last, true);
         }
 
         // =====================================================
         // 8. OVERLAY KẾT QUẢ & LỊCH SỬ / XUẤT EXCEL
         // =====================================================
-        async function openResultOverlay(rec) {
+        let resultImages = { graded: null, raw: null }, showingRaw = false, justScanned = false;
+
+        // fresh = true: bài vừa chấm xong, được phép hủy
+        async function openResultOverlay(rec, fresh = false) {
             activeResultRecordId = rec.id;
+            justScanned = fresh;
+            resultImages = { graded: null, raw: null };
+            showingRaw = false;
+            document.getElementById('btn-discard').classList.toggle('hidden', !fresh);
+            document.getElementById('btn-discard').classList.toggle('flex', fresh);
             document.getElementById('res-student-name').textContent = rec.studentName;
             document.getElementById('res-student-class').textContent = rec.studentClass;
             document.getElementById('res-student-sbd').textContent = rec.sbd;
@@ -1565,18 +1605,69 @@ const OMR = (() => {
             document.getElementById('res-score-p3').textContent = rec.scoreP3.toFixed(2);
             document.getElementById('res-total-score').textContent = rec.totalScore.toFixed(2);
 
-            const canvas = document.getElementById('result-canvas');
-            const img = new Image();
-            img.onload = () => { canvas.width = img.width; canvas.height = img.height; canvas.getContext('2d').drawImage(img, 0, 0); };
-            const stored = rec.imageData || await imageStore('readonly', st => st.get(rec.id)).catch(() => null);
-            canvas.width = 900; canvas.height = 1270;
-            canvas.getContext('2d').clearRect(0, 0, 900, 1270);
-            if (stored) img.src = stored;
-            else { const t = canvas.getContext('2d'); t.fillStyle = '#475569'; t.font = 'bold 30px sans-serif'; t.textAlign = 'center'; t.fillText('Ảnh phiếu chỉ có trên máy đã chấm bài này', 450, 640); t.textAlign = 'left'; }
+            drawResultImage();
+            const read = key => imageStore('readonly', st => st.get(key)).catch(() => null);
+            const [graded, raw] = await Promise.all([read(rec.id), read(rec.id + '_raw')]);
+            if (activeResultRecordId !== rec.id) return;
+            resultImages = { graded: rec.imageData || graded, raw };
+            drawResultImage();
             if (rec.doubts?.length) showToast(`Cần xem lại (tô mờ hoặc tô 2 ô): ${rec.doubts.join(', ')}`, 'warning');
 
             document.getElementById('result-overlay').classList.remove('hidden');
             document.getElementById('result-overlay').classList.add('flex');
+        }
+        function drawResultImage() {
+            const canvas = document.getElementById('result-canvas');
+            const src = showingRaw ? resultImages.raw : resultImages.graded;
+            const id = activeResultRecordId, raw = showingRaw;
+            // ảnh gốc hiển thị sạch, không chèn chữ điểm lên trên
+            document.getElementById('result-info').classList.toggle('hidden', showingRaw);
+            document.getElementById('toggle-image-label').textContent = showingRaw ? 'Xem ảnh chấm' : 'Xem ảnh gốc';
+            canvas.width = 900; canvas.height = 1270;
+            const t = canvas.getContext('2d');
+            if (!src) {
+                t.fillStyle = '#475569'; t.font = 'bold 30px sans-serif'; t.textAlign = 'center';
+                t.fillText('Ảnh phiếu chỉ có trên máy đã chấm bài này', 450, 640); t.textAlign = 'left';
+                return;
+            }
+            const img = new Image();
+            img.onload = () => {
+                if (id !== activeResultRecordId || raw !== showingRaw) return;
+                canvas.width = img.width; canvas.height = img.height; canvas.getContext('2d').drawImage(img, 0, 0);
+            };
+            img.src = src;
+        }
+        function toggleResultImage() {
+            if (!showingRaw && !resultImages.raw) { showToast('Bài này không có ảnh gốc (chấm trước khi cập nhật, hoặc chấm trên máy khác).', 'warning'); return; }
+            showingRaw = !showingRaw;
+            drawResultImage();
+        }
+        function downloadResultImages() {
+            const r = getActiveSession()?.results.find(x => x.id === activeResultRecordId);
+            const list = [['goc', resultImages.raw], ['cham', resultImages.graded]].filter(x => x[1]);
+            if (!r || !list.length) { showToast('Máy này không có ảnh của bài.', 'warning'); return; }
+            const name = `${r.sbd}_${r.examCode}_${r.studentName}`.replace(/[\\/:*?"<>|\s]+/g, '_');
+            list.forEach(([kind, src], i) => setTimeout(() => {
+                const a = document.createElement('a');
+                a.href = src; a.download = `${name}_${kind}.jpg`; a.click();
+            }, i * 400));
+        }
+        function deleteImages(id) {
+            for (const key of [id, id + '_raw']) imageStore('readwrite', st => st.delete(key)).catch(() => {});
+        }
+        function discardCurrentResult() {
+            const s = getActiveSession(), id = activeResultRecordId;
+            if (!justScanned || !s) return;
+            showConfirm('Hủy bài vừa chấm?', 'Bấm "Đồng ý" để bỏ điểm và ảnh của bài này rồi chụp lại. Bấm "Hủy" để giữ bài.', () => {
+                s.results = s.results.filter(x => x.id !== id);
+                resultsRef(s.id).doc(id).delete().catch(cloudError);
+                deleteImages(id);
+                document.getElementById('tab-history-count').textContent = s.results.length;
+                closeResultOverlay();
+                renderHistoryTable();
+                showToast('Đã hủy bài này.', 'info');
+                if (scannedByCamera) startCamera();
+            });
         }
         function closeResultOverlay() {
             document.getElementById('result-overlay').classList.add('hidden');
