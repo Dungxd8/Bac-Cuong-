@@ -3,16 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bắc Cường OMR Pro - Hệ thống Chấm Trắc Nghiệm Thông Minh</title>
+    <title>Chấm trắc nghiệm</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-        /* Hiệu ứng Scan kiểu iPhone Notes */
+        /* Hiệu ứng Scan */
         @keyframes iphoneScan {
             0% { top: 4%; opacity: 0.2; }
             50% { opacity: 1; }
@@ -75,8 +79,8 @@
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-blue-500/30">
                     <i class="fa-solid fa-check-double text-2xl"></i>
                 </div>
-                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Bắc Cường <span class="text-blue-600">OMR Pro</span></h1>
-                <p class="text-xs text-slate-500 font-medium">Hệ thống Chấm Trắc Nghiệm Đa Tài Khoản (50+ GV đồng thời)</p>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Chấm <span class="text-blue-600">trắc nghiệm</span></h1>
+                <p class="text-xs text-slate-500 font-medium">Trường THCS &amp; THPT Bắc Cường</p>
             </div>
 
             <div class="flex bg-slate-100 p-1 rounded-xl">
@@ -91,12 +95,13 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
-                    <input id="auth-email" type="email" required placeholder="giaovien@baccuong.edu.vn" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input id="auth-email" type="email" required placeholder="Email thật của bạn" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu</label>
-                    <input id="auth-password" type="password" required minlength="4" placeholder="Tối thiểu 4 ký tự" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input id="auth-password" type="password" required placeholder="Mật khẩu" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
+                <button type="button" onclick="resetPassword()" class="text-xs font-semibold text-blue-600">Quên mật khẩu?</button>
                 <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-500/25 active:scale-[0.98]">
                     Đăng nhập hệ thống
                 </button>
@@ -105,7 +110,7 @@
             <div class="pt-3 border-t border-slate-100 text-center">
                 <p id="storage-mode-badge" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 inline-flex items-center gap-1.5 px-3 py-1 rounded-full">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    Chế độ Demo nội bộ (localStorage) — Sẵn sàng gắn Firebase
+                    Chỉ dành cho giáo viên được cấp quyền
                 </p>
             </div>
         </div>
@@ -123,7 +128,7 @@
                         <i class="fa-solid fa-check-double"></i>
                     </div>
                     <div>
-                        <div class="font-black text-slate-900 text-sm sm:text-base leading-none">Bắc Cường <span class="text-blue-600">OMR Pro</span></div>
+                        <div class="font-black text-slate-900 text-sm sm:text-base leading-none">Chấm <span class="text-blue-600">trắc nghiệm</span></div>
                         <div id="header-teacher-name" class="text-[11px] text-slate-500 font-semibold mt-0.5 truncate max-w-[140px] sm:max-w-xs">Giáo viên</div>
                     </div>
                 </div>
@@ -287,7 +292,7 @@
                                 <i class="fa-solid fa-camera text-3xl"></i>
                             </div>
                             <div>
-                                <div class="text-lg font-black">Mở Camera Scan (iPhone Style)</div>
+                                <div class="text-lg font-black">Mở Camera Scan</div>
                                 <div class="text-xs text-cyan-100 mt-1">Chụp thẳng, thấy đủ cả tờ phiếu</div>
                             </div>
                         </button>
@@ -307,9 +312,9 @@
 
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 text-xs sm:text-sm text-slate-700 flex flex-wrap gap-4 items-center justify-center">
                         <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-green-600 bg-green-500/30"></span><b>Xanh lá</b>: Đúng</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-red-600 bg-red-500/30"></span><b>Đỏ</b>: Sai (ô HS tô)</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-blue-600 bg-blue-500/30"></span><b>Xanh nước biển</b>: Đáp án đúng</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-amber-500 bg-amber-400/35"></span><b>Vàng</b>: Nghi ngờ tô &ge; 2 ô mờ</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-red-600 bg-red-500/30"></span><b>Đỏ</b>: Học sinh tô sai</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-amber-500 bg-amber-400/35"></span><b>Vàng</b>: Đáp án đúng (câu làm sai)</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded-full border-2 border-red-600 bg-amber-400/60"></span><b>Vàng viền đỏ</b>: Bỏ trống</span>
                     </div>
                 </div>
 
@@ -325,8 +330,8 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-extrabold text-slate-900">Bảng điểm chi tiết</h3>
-                            <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl flex items-center gap-2">
-                                <i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)
+                            <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl flex items-center gap-2">
+                                <i class="fa-solid fa-file-excel"></i> Xuất Excel
                             </button>
                         </div>
                         <div class="overflow-x-auto">
@@ -387,7 +392,7 @@
 
         <div class="relative flex-1 overflow-hidden flex items-center justify-center bg-black">
             <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <!-- Khung lưới Scan xanh Cyan kiểu iPhone Notes -->
+            <!-- Khung lưới Scan xanh Cyan -->
             <div class="absolute inset-0 pointer-events-none flex items-center justify-center p-4">
                 <div class="relative w-full max-w-[430px] aspect-[3/4] max-h-[90%] border-2 border-cyan-400 rounded-lg overflow-hidden shadow-[0_0_0_9999px_rgba(0,0,0,0.52)] scan-grid">
                     <div class="scan-laser"></div>
@@ -507,9 +512,16 @@ const OMR = (() => {
     if (!h) return null;
     return p => { const x = p[0] / k, y = p[1] / k, w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w * k, (h[3] * x + h[4] * y + h[5]) / w * k]; };
   }
-  function findSquares(px, W, H) {
+  function findSquares(px, W, H, level) {
     const mask = new Uint8Array(W * H), out = [], stack = [];
-    for (let i = 0; i < W * H; i++) if (px[i * 4 + 2] - px[i * 4] > 45 && px[i * 4 + 2] > 70) mask[i] = 1;
+    const tones = [];
+    for (let i = 0; i < W * H; i += 97) tones.push((px[i * 4 + 2] - px[i * 4]) / (px[i * 4 + 2] + px[i * 4] + 1));
+    const cast = tones.sort((a, b) => a - b)[tones.length >> 1]; // ám màu chung của ảnh
+    for (let i = 0; i < W * H; i++) {
+      const r = px[i * 4], b = px[i * 4 + 2];
+      // level < 1: so độ xanh với màu nền giấy (ảnh tối, đèn vàng); level >= 1: chênh lệch tuyệt đối
+      if (level < 1 ? (b - r) / (b + r + 1) - cast > level && b > 25 : b - r > level && b > 60) mask[i] = 1;
+    }
     const min = Math.min(W, H) * 0.007, max = Math.min(W, H) * 0.06;
     for (let i = 0; i < W * H; i++) {
       if (!mask[i]) continue;
@@ -527,85 +539,200 @@ const OMR = (() => {
   }
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   function locate(sq) {
-    const ext = (list, f) => list.reduce((a, b) => f(b.p) < f(a.p) ? b : a).p;
-    const corners = l => [ext(l, p => p[0] + p[1]), ext(l, p => p[1] - p[0]), ext(l, p => -p[0] - p[1]), ext(l, p => p[0] - p[1])];
-    const src = corners(T.m.map(m => ({ p: m }))), dst = corners(sq);
-    let best = null;
-    for (let rot = 0; rot < 4; rot++) { // thử cả 4 chiều xoay
-      let f = homography(src.map((s, i) => [s, dst[(i + rot) % 4]])), pairs = [];
-      for (let pass = 0; pass < 3 && f; pass++) {
-        const tol = dist(f([0, 0]), f([T.W, 0])) * [0.03, 0.018, 0.012][pass];
-        pairs = [];
-        for (const m of T.m) {
-          const q = f(m); let c = null, d = tol;
-          for (const s of sq) { const e = dist(q, s.p); if (e < d) { d = e; c = s; } }
-          if (c) pairs.push([m, c.p]);
-        }
-        if (pairs.length < 8) break;
-        f = homography(pairs);
+    // Ô vuông ở góc có thể bị che hoặc lẫn vật màu xanh: thử vài ứng viên cho mỗi góc
+    const dirs = [p => p[0] + p[1], p => p[1] - p[0], p => -p[0] - p[1], p => p[0] - p[1]];
+    const sizes = sq.map(s => s.size).sort((a, b) => a - b), mid = sizes[sizes.length >> 1];
+    let bigs = sq.filter(s => s.size > mid * 1.3);
+    if (bigs.length < 4) bigs = sq;
+    const top = (list, n) => dirs.map(f => list.slice().sort((a, b) => f(a) - f(b)).slice(0, n));
+    const tBig = T.m.filter(m => m[2] > 35);
+    const src = top(tBig, 3), dst = top(bigs.map(s => s.p), 3);
+    const combos = lists => lists.reduce((acc, l) => acc.flatMap(a => l.map(x => [...a, x])), [[]]).filter(c => new Set(c).size === 4);
+    const match = (f, tol) => {
+      const pairs = [], used = new Set();
+      for (const m of T.m) {
+        const q = f(m); let c = null, d = tol;
+        for (const s of sq) { if (used.has(s)) continue; const e = dist(q, s.p); if (e < d) { d = e; c = s; } }
+        if (c) { used.add(c); pairs.push([m, c.p]); }
       }
-      if (f && (!best || pairs.length > best.pairs.length)) best = { f, pairs };
+      return pairs;
+    };
+    let tries = [];
+    const attempt = (a, b, enough) => {
+      for (let rot = 0; rot < 4; rot++) {
+        const f = homography(a.map((s, i) => [s, b[(i + rot) % 4]]));
+        if (!f) continue;
+        // bỏ phép biến đổi méo vô lý: 4 góc phải tạo tứ giác lồi, cùng chiều, cạnh đối gần bằng nhau
+        const q = [[0, 0], [T.W, 0], [T.W, T.H], [0, T.H]].map(f);
+        const e = q.map((p, i) => [q[(i + 1) % 4][0] - p[0], q[(i + 1) % 4][1] - p[1]]);
+        if (!e.every((v, i) => v[0] * e[(i + 1) % 4][1] - v[1] * e[(i + 1) % 4][0] > 0)) continue;
+        const len = e.map(v => Math.hypot(...v)), wide = (len[0] + len[2]) / 2, tall = (len[1] + len[3]) / 2;
+        const ratio = tall / wide / (T.H / T.W), skew = x => x > 0.65 && x < 1.55;
+        if (!(skew(ratio) && skew(len[0] / len[2]) && skew(len[1] / len[3]))) continue;
+        const count = match(f, wide * 0.02).length;
+        if (count >= 12) tries.push({ f, count });
+        if (count >= enough) return true;
+      }
+      return false;
+    };
+    let best = null;
+    const refine = () => {
+      for (const t of tries.sort((a, b) => b.count - a.count).slice(0, 8)) {
+        let f = t.f, pairs = [];
+        for (let pass = 0; pass < 4 && f; pass++) {
+          pairs = match(f, dist(f([0, 0]), f([T.W, 0])) * [0.02, 0.016, 0.014, 0.012][pass]);
+          if (pairs.length < 8) break;
+          f = homography(pairs);
+        }
+        if (f && (!best || pairs.length > best.pairs.length)) best = { f, pairs };
+      }
+      tries = [];
+    };
+    search: for (const a of combos(src)) for (const b of combos(dst)) if (attempt(a, b, T.m.length - 2)) break search;
+    refine();
+    if (!best || best.pairs.length < 24) {
+      // Ảnh mất một phần tờ phiếu: thử khớp với từng dải ngang của mẫu
+      const all = sq.map(s => s.p);
+      const levels = [0, 500, 880, 1000, 1400, 1650, 2000, T.H];
+      const dstAll = combos(top(all, 2)).concat(combos(dst));
+      bands: for (let lo = 0; lo < levels.length; lo++) for (let hi = levels.length - 1; hi > lo; hi--) {
+        const sub = T.m.filter(m => m[1] >= levels[lo] && m[1] < levels[hi] + 1);
+        if (sub.length < 14) continue;
+        for (const a of combos(top(sub, 2))) for (const b of dstAll) if (attempt(a, b, Math.min(sub.length, sq.length) - 2)) break bands;
+      }
+      refine();
     }
-    if (!best || best.pairs.length < 22) return null;
+    if (!best || best.pairs.length < 18) return null;
     // Bù giấy cong: nội suy sai lệch còn lại từ các ô vuông lân cận
     const res = best.pairs.map(([s, d]) => { const q = best.f(s); return [s, d[0] - q[0], d[1] - q[1]]; });
-    return p => {
+    const map = p => {
       const q = best.f(p); let wx = 0, wy = 0, ws = 0;
       for (const [s, dx, dy] of res) { const w = 1 / (Math.pow(dist(p, s) / 100, 4) + 0.05); wx += w * dx; wy += w * dy; ws += w; }
       return [q[0] + wx / ws, q[1] + wy / ws];
     };
+    return { map, count: best.pairs.length };
   }
   function read(px, W, H) {
-    const sq = findSquares(px, W, H);
-    const map = sq.length >= 22 ? locate(sq) : null;
-    if (!map) throw new Error('Không nhận đủ ô vuông định vị. Hãy chụp đủ cả tờ phiếu, đủ sáng, không bị che.');
+    let found = null;
+    for (const level of [45, 32, 22, 15, 0.12, 0.08]) {
+      const sq = findSquares(px, W, H, level);
+      if (sq.length < 18) continue;
+      const r = locate(sq);
+      if (r && (!found || r.count > found.count)) found = r;
+      if (found && found.count >= T.m.length - 1) break;
+    }
+    if (!found) throw new Error('Không nhận đủ ô vuông định vị. Hãy chụp đủ cả tờ phiếu, đủ sáng, không bị che.');
+    const map = found.map;
     const R = 15; // bán kính ô tròn trên mẫu
-    const bubble = t => {
-      const c = map(t), r = dist(c, map([t[0] + R, t[1]]));
-      const around = [];
-      const big = Math.ceil(r * 2);
-      for (let dy = -big; dy <= big; dy += 2) for (let dx = -big; dx <= big; dx += 2) {
-        const x = Math.round(c[0]) + dx, y = Math.round(c[1]) + dy;
-        if (x >= 0 && y >= 0 && x < W && y < H) around.push(px[(y * W + x) * 4]);
+    const at = (x, y) => {
+      x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y));
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = (y0 * W + x0) * 4, j = i + W * 4;
+      return (px[i] * (1 - fx) + px[i + 4] * fx) * (1 - fy) + (px[j] * (1 - fx) + px[j + 4] * fx) * fy;
+    };
+    const circle = Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
+    // Dò lại vị trí cho cả khối: tìm độ lệch làm các vòng tròn in trùng khít nhất
+    function align(pts) {
+      const cs = pts.map(t => { const c = map(t); return [c[0], c[1], dist(c, map([t[0] + R, t[1]]))]; });
+      let best = [0, 0], bestScore = -Infinity;
+      const r = cs[0][2], step = Math.max(0.5, r / 8), reach = r * 0.8;
+      for (let ox = -reach; ox <= reach; ox += step) for (let oy = -reach; oy <= reach; oy += step) {
+        let score = 0;
+        for (const [x, y, rr] of cs) for (const [c, s] of circle) // viền tối, ngay ngoài viền sáng
+          score += at(x + ox + c * rr * 1.35, y + oy + s * rr * 1.35) - at(x + ox + c * rr, y + oy + s * rr);
+        score -= Math.hypot(ox, oy) / r * cs.length * 40; // ưu tiên không lệch
+        if (score > bestScore) { bestScore = score; best = [ox, oy]; }
       }
-      around.sort((a, b) => a - b);
-      const limit = (around[Math.floor(around.length * 0.85)] || 255) * 0.6;
-      let best = 0; // dò lệch nhẹ để bắt đúng tâm
-      const s = Math.max(1, Math.round(r * 0.25)), rr = r * 0.7;
-      for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
-        let n = 0, k = 0;
-        for (let dy = -Math.floor(rr); dy <= rr; dy++) for (let dx = -Math.floor(rr); dx <= rr; dx++) {
-          if (dx * dx + dy * dy > rr * rr) continue;
-          const x = Math.round(c[0] + ox) + dx, y = Math.round(c[1] + oy) + dy;
-          if (x < 0 || y < 0 || x >= W || y >= H) continue;
-          n++; if (px[(y * W + x) * 4] < limit) k++;
+      // Giấy cong: chỉnh tiếp từng ô, rồi khớp một mặt lệch trơn (a + b·x + c·y) cho cả khối
+      const found = cs.map(([x, y, rr]) => {
+        let pick = [best[0], best[1]], top = -Infinity;
+        for (let ox = -rr * 0.6; ox <= rr * 0.6; ox += step) for (let oy = -rr * 0.6; oy <= rr * 0.6; oy += step) {
+          let score = -Math.hypot(ox, oy) * 8;
+          for (const [c, s] of circle)
+            score += at(x + best[0] + ox + c * rr * 1.35, y + best[1] + oy + s * rr * 1.35) - at(x + best[0] + ox + c * rr, y + best[1] + oy + s * rr);
+          if (score > top) { top = score; pick = [best[0] + ox, best[1] + oy]; }
         }
-        if (n) best = Math.max(best, k / n);
+        return pick;
+      });
+      const mx = cs.reduce((a, c) => a + c[0], 0) / cs.length, my = cs.reduce((a, c) => a + c[1], 0) / cs.length;
+      let weight = cs.map(() => 1), fit = null;
+      for (let pass = 0; pass < 4; pass++) {
+        fit = [0, 1].map(axis => {
+          const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0];
+          cs.forEach(([x, y], i) => {
+            const row = [1, (x - mx) / 100, (y - my) / 100];
+            for (let p = 0; p < 3; p++) { v[p] += weight[i] * row[p] * found[i][axis]; for (let q = 0; q < 3; q++) A[p][q] += weight[i] * row[p] * row[q]; }
+          });
+          A[1][1] += 0.01; A[2][2] += 0.01;
+          return solve(A, v) || [best[axis], 0, 0];
+        });
+        weight = cs.map(([x, y], i) => {
+          const e = Math.hypot(...[0, 1].map(k => fit[k][0] + fit[k][1] * (x - mx) / 100 + fit[k][2] * (y - my) / 100 - found[i][k]));
+          return 1 / (1 + Math.pow(e / (cs[i][2] * 0.2), 2));
+        });
       }
-      return { x: c[0], y: c[1], r, fill: best };
-    };
-    // Chọn đáp án trong một nhóm ô: sel = chỉ số, hoặc null (bỏ trống / nghi ngờ)
-    const pick = pts => {
-      const b = pts.map(bubble);
-      const top = Math.max(...b.map(x => x.fill));
-      // ô trống đo được < 0.1; chì tô nhạt từ khoảng 0.3 trở lên
-      const marked = b.map((x, i) => i).filter(i => b[i].fill >= 0.25 && b[i].fill >= top * 0.55);
+      return cs.map(([x, y, rr]) => {
+        const [dx, dy] = fit.map(f => f[0] + f[1] * (x - mx) / 100 + f[2] * (y - my) / 100);
+        return { x: x + dx, y: y + dy, r: rr };
+      });
+    }
+    // Độ đậm của một ô: 0 = giấy trắng, 1 = đen kịt
+    const x_out = b => b.x > W - b.r || b.y > H - b.r;
+    function darkness(b) {
+      if (b.x < b.r || b.y < b.r || x_out(b)) { b.out = true; return 0; }
+      const around = [];
+      for (const k of [1.3, 1.5]) for (const [c, s] of circle) around.push(at(b.x + c * b.r * k, b.y + s * b.r * k));
+      around.sort((p, q) => p - q);
+      const paper = around[Math.floor(around.length * 0.65)] || 255;
+      const rr = b.r * 0.65, s = b.r * 0.18, d = Math.max(0.5, rr / 7);
+      let best = 0;
+      for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
+        let n = 0, sum = 0;
+        for (let dy = -rr; dy <= rr; dy += d) for (let dx = -rr; dx <= rr; dx += d) {
+          if (dx * dx + dy * dy > rr * rr) continue;
+          n++; sum += Math.max(0, (paper - at(b.x + ox + dx, b.y + oy + dy)) / paper);
+        }
+        best = Math.max(best, sum / n);
+      }
+      return best;
+    }
+    // Đọc một khối gồm nhiều nhóm ô
+    function block(groups) {
+      const bubbles = align(groups.flat());
+      bubbles.forEach(b => b.fill = darkness(b));
+      // mức của ô trống trong chính khối này (phần lớn ô trong khối là ô trống)
+      const sorted = bubbles.map(b => b.fill).sort((a, b) => a - b);
+      const blank = sorted[Math.floor(sorted.length * 0.3)];
+      let k = 0;
+      return groups.map(g => pick(bubbles.slice(k, k += g.length), blank));
+    }
+    // sel = chỉ số ô được tô; doubt = các ô tô trùng hoặc quá mờ để kết luận
+    function pick(b, blank) {
+      const v = b.map(x => Math.max(0, x.fill - blank));
+      const top = Math.max(...v), idx = v.map((_, i) => i);
       let sel = null, doubt = [];
-      if (marked.length === 1) sel = marked[0];
-      else if (marked.length) doubt = marked;
-      else doubt = b.map((x, i) => i).filter(i => b[i].fill >= 0.15);
-      return { b, sel, doubt };
-    };
+      if (top >= 0.16) {
+        const marked = idx.filter(i => v[i] >= 0.14 && v[i] >= top * 0.5);
+        if (marked.length === 1) sel = marked[0]; else doubt = marked;
+      } else if (top >= 0.13) {
+        doubt = [v.indexOf(top)]; // quá mờ để kết luận
+      }
+      return { b, sel, doubt, score: v };
+    }
+    const chunk = (a, n) => Array.from({ length: a.length / n }, (_, i) => a.slice(i * n, i * n + n));
+    const p3cols = q => [0, 1, 2, 3].map(col => {
+      const pts = [], ch = [];
+      if (col === 0) { pts.push(q.minus); ch.push('-'); }
+      if (col === 1 || col === 2) { pts.push(q.comma[col - 1]); ch.push(','); }
+      q.d[col].forEach((p, d) => { pts.push(p); ch.push(String(d)); });
+      return { pts, ch };
+    });
+    // vùng dòng "Họ và tên" trên ảnh: trả về hàm đổi toạ độ mẫu -> ảnh
     return {
-      sbd: T.sbd.map(pick), code: T.code.map(pick), p1: T.p1.map(pick),
-      p2: T.p2.map(q => q.map(pick)),
-      p3: T.p3.map(q => [0, 1, 2, 3].map(col => {
-        const pts = [], ch = [];
-        if (col === 0) { pts.push(q.minus); ch.push('-'); }
-        if (col === 1 || col === 2) { pts.push(q.comma[col - 1]); ch.push(','); }
-        q.d[col].forEach((p, d) => { pts.push(p); ch.push(String(d)); });
-        return Object.assign(pick(pts), { ch });
-      }))
+      map,
+      sbd: block(T.sbd), code: block(T.code),
+      p1: chunk(T.p1, 10).flatMap(block),
+      p2: chunk(T.p2, 2).flatMap(two => chunk(block(two.flat()), 4)),
+      p3: T.p3.map(q => { const cols = p3cols(q); return block(cols.map(c => c.pts)).map((g, i) => Object.assign(g, { ch: cols[i].ch })); })
     };
   }
   return { read };
@@ -614,9 +741,8 @@ const OMR = (() => {
     <script>
         // =====================================================
         // CẤU HÌNH FIREBASE (TÙY CHỌN CHO 50+ NGƯỜI DÙNG)
-        // Để trống nếu muốn chạy thử ngay bằng localStorage.
         // =====================================================
-        // Cấu hình Firebase: để dành, app hiện CHƯA dùng (dữ liệu vẫn lưu bằng localStorage).
+        // Cấu hình Firebase của web
         const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCKt2zOxBo5buo4GSHhSMQDcU-nSEKjtZA",
   authDomain: "bac-cuong.firebaseapp.com",
@@ -627,8 +753,6 @@ const OMR = (() => {
   measurementId: "G-RNX8ZTTGL0"
 };
 
-        const USERS_KEY = 'bc_omr_pro_users_v2';
-        const CURRENT_USER_KEY = 'bc_omr_pro_current_user_v2';
         let authMode = 'login';
         let currentUser = null;
         let sessions = [];
@@ -639,15 +763,53 @@ const OMR = (() => {
         let cameraFacingMode = 'environment';
 
         // =====================================================
-        // 1. HỆ THỐNG TÀI KHOẢN (ĐĂNG NHẬP / ĐĂNG KÝ)
+        // 1. TÀI KHOẢN & LƯU TRỮ TRÊN FIREBASE
+        //    Quyền thật được kiểm tra ở máy chủ (file firestore.rules).
         // =====================================================
-        function getUsers() {
-            try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; }
+        let auth = null, db = null, idleTimer = null;
+        const IDLE_LIMIT = 60 * 60 * 1000; // tự đăng xuất sau 60 phút không thao tác
+
+        function initCloud() {
+            if (!window.firebase) { showToast('Không tải được Firebase. Hãy kiểm tra mạng rồi tải lại trang.', 'error'); return; }
+            firebase.initializeApp(FIREBASE_CONFIG);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            db.enablePersistence?.({ synchronizeTabs: true }).catch(() => {});
+            auth.languageCode = 'vi';
+            auth.onAuthStateChanged(async user => {
+                if (!user || !user.emailVerified) { leaveApp(); return; }
+                try {
+                    const allowed = await db.collection('teachers').doc(user.email).get();
+                    if (!allowed.exists) throw { code: 'permission-denied' };
+                    await enterApp(user);
+                } catch (err) {
+                    showToast(authMessage(err), 'error');
+                    auth.signOut();
+                }
+            });
+            ['click', 'keydown', 'touchstart'].forEach(e => document.addEventListener(e, resetIdle, { passive: true }));
         }
-        function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
-        function getSessionStorageKey() {
-            return `bc_omr_sessions_${currentUser ? currentUser.id : 'guest'}`;
+        function resetIdle() {
+            clearTimeout(idleTimer);
+            if (currentUser) idleTimer = setTimeout(logout, IDLE_LIMIT);
         }
+        function authMessage(err) {
+            const m = {
+                'auth/email-already-in-use': 'Email này đã được đăng ký.',
+                'auth/invalid-credential': 'Sai email hoặc mật khẩu.',
+                'auth/wrong-password': 'Sai email hoặc mật khẩu.',
+                'auth/user-not-found': 'Sai email hoặc mật khẩu.',
+                'auth/weak-password': 'Mật khẩu quá yếu (ít nhất 8 ký tự).',
+                'auth/invalid-email': 'Email không hợp lệ.',
+                'auth/too-many-requests': 'Thử sai quá nhiều lần. Hãy đợi ít phút.',
+                'auth/network-request-failed': 'Không có kết nối mạng.',
+                'auth/operation-not-allowed': 'Chưa bật đăng nhập Email/Password trong Firebase.',
+                'auth/unauthorized-domain': 'Chưa thêm tên miền web vào Authorized domains.',
+                'permission-denied': 'Tài khoản chưa được nhà trường cấp quyền.'
+            };
+            return m[err.code] || `Lỗi: ${err.code || err.message}`;
+        }
+        function cloudError(err) { showToast('Chưa lưu được lên máy chủ. ' + authMessage(err), 'error'); }
 
         function switchAuthMode(mode) {
             authMode = mode;
@@ -658,51 +820,73 @@ const OMR = (() => {
             document.getElementById('auth-tab-register').className = isReg ? 'flex-1 py-2 text-sm font-bold rounded-lg bg-white text-blue-700 shadow-sm' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600';
         }
 
-        function handleAuthSubmit(e) {
+        async function handleAuthSubmit(e) {
             e.preventDefault();
+            if (!auth) return;
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
             const pass = document.getElementById('auth-password').value;
             const name = document.getElementById('auth-name').value.trim();
-            const users = getUsers();
-
-            if (authMode === 'register') {
-                if (users.find(u => u.email === email)) {
-                    showToast('Email này đã được đăng ký!', 'warning');
-                    return;
+            const btn = document.getElementById('auth-submit-btn');
+            btn.disabled = true;
+            try {
+                if (authMode === 'register') {
+                    if (pass.length < 8) throw { code: 'auth/weak-password' };
+                    const { user } = await auth.createUserWithEmailAndPassword(email, pass);
+                    await user.updateProfile({ displayName: name || email.split('@')[0] });
+                    await user.sendEmailVerification();
+                    await auth.signOut();
+                    switchAuthMode('login');
+                    showToast('Đã gửi thư xác minh. Mở email, bấm liên kết rồi đăng nhập.', 'info');
+                } else {
+                    const { user } = await auth.signInWithEmailAndPassword(email, pass);
+                    if (!user.emailVerified) {
+                        await user.sendEmailVerification().catch(() => {});
+                        await auth.signOut();
+                        showToast('Email chưa xác minh. Hãy mở thư (cả mục Spam) và bấm liên kết.', 'warning');
+                    }
                 }
-                const newUser = { id: 'gv_' + Date.now(), email, pass, name: name || email.split('@')[0] };
-                users.push(newUser);
-                saveUsers(users);
-                enterApp(newUser);
-                showToast('Đăng ký tài khoản thành công!');
-            } else {
-                const found = users.find(u => u.email === email && u.pass === pass);
-                if (!found) {
-                    showToast('Sai email hoặc mật khẩu! Nếu chưa có tài khoản hãy chọn tab Đăng ký GV.', 'error');
-                    return;
-                }
-                enterApp(found);
+            } catch (err) {
+                showToast(authMessage(err), 'error');
+            } finally {
+                btn.disabled = false;
             }
         }
 
-        function enterApp(user) {
-            currentUser = user;
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+        async function resetPassword() {
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            if (!email) { showToast('Nhập email trước, rồi bấm "Quên mật khẩu".', 'warning'); return; }
+            try {
+                await auth.sendPasswordResetEmail(email);
+                showToast('Nếu email đã đăng ký, thư đặt lại mật khẩu đã được gửi.', 'info');
+            } catch (err) { showToast(authMessage(err), 'error'); }
+        }
+
+        const filesRef = () => db.collection('users').doc(currentUser.id).collection('files');
+        const resultsRef = fileId => filesRef().doc(fileId).collection('results');
+
+        async function enterApp(user) {
+            currentUser = { id: user.uid, name: user.displayName || user.email.split('@')[0] };
+            const snap = await filesRef().get();
+            sessions = snap.docs.map(d => ({ ...d.data(), id: d.id, results: [], loaded: false }))
+                .sort((a, b) => b.createdAt - a.createdAt);
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
             document.getElementById('app-shell').classList.add('flex');
-            document.getElementById('header-teacher-name').textContent = `GV: ${user.name}`;
-            loadSessions();
+            document.getElementById('header-teacher-name').textContent = `GV: ${currentUser.name}`;
+            document.getElementById('auth-password').value = '';
+            resetIdle();
             goHome();
         }
 
-        function logout() {
-            currentUser = null;
-            localStorage.removeItem(CURRENT_USER_KEY);
+        function leaveApp() {
+            if (currentUser) { stopCamera(); closeResultOverlay(); closeEditStudentModal(); }
+            currentUser = null; sessions = []; activeSessionId = null;
+            clearTimeout(idleTimer);
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('flex');
             document.getElementById('view-auth').classList.remove('hidden');
         }
+        function logout() { leaveApp(); auth.signOut(); }
 
         // =====================================================
         // 2. TOAST & CONFIRM
@@ -729,15 +913,19 @@ const OMR = (() => {
         // =====================================================
         // 3. QUẢN LÝ FILE CHẤM
         // =====================================================
-        function loadSessions() {
-            try { sessions = JSON.parse(localStorage.getItem(getSessionStorageKey()) || '[]'); }
-            catch { sessions = []; }
+        // Ghi thông tin File chấm (đáp án, thang điểm). Mất mạng thì Firestore tự gửi sau.
+        function saveFile(s) {
+            if (!s || !currentUser) return;
+            filesRef().doc(s.id).set({ name: s.name, config: s.config, answerKeys: s.answerKeys, createdAt: s.createdAt }).catch(cloudError);
         }
-        function saveSessions() {
-            try { localStorage.setItem(getSessionStorageKey(), JSON.stringify(sessions)); }
-            catch { showToast('Bộ nhớ trình duyệt đã đầy! Hãy xuất Excel và xóa bớt bài cũ.', 'error'); }
-        }
+        function saveSessions() { saveFile(getActiveSession()); }
         function getActiveSession() { return sessions.find(s => s.id === activeSessionId) || null; }
+        async function loadResults(s) {
+            if (s.loaded) return;
+            const snap = await resultsRef(s.id).get();
+            s.results = snap.docs.map(d => d.data()).sort((a, b) => b.createdAt - a.createdAt);
+            s.loaded = true;
+        }
 
         function createDefaultAnswerKey() {
             return {
@@ -764,9 +952,10 @@ const OMR = (() => {
             renderSessionList();
         }
 
-        function openSession(id) {
+        async function openSession(id) {
             const s = sessions.find(x => x.id === id);
             if (!s) return;
+            try { await loadResults(s); } catch (err) { showToast(authMessage(err), 'error'); return; }
             activeSessionId = id;
             activeExamCodeTab = Object.keys(s.answerKeys)[0] || '101';
             document.getElementById('view-home').classList.add('hidden');
@@ -783,6 +972,7 @@ const OMR = (() => {
         function switchTab(tab) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+            window.scrollTo(0, 0);
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.className = btn.dataset.tab === tab
                     ? 'tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm'
@@ -807,7 +997,7 @@ const OMR = (() => {
                         <p class="text-xs text-slate-500 mt-1">Mã đề: <b>${Object.keys(s.answerKeys).join(', ')}</b></p>
                     </div>
                     <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                        <span class="text-xs font-bold text-blue-600">${s.results.length} bài đã chấm</span>
+                        <span class="text-xs font-bold text-blue-600">${s.loaded ? s.results.length + ' bài đã chấm' : 'Bấm Mở để xem bài'}</span>
                         <div class="flex gap-1">
                             <button onclick="deleteSession('${s.id}')" class="p-2 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash-can"></i></button>
                             <button onclick="openSession('${s.id}')" class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Mở</button>
@@ -831,6 +1021,8 @@ const OMR = (() => {
             if (!name) { showToast('Vui lòng nhập tên File chấm!', 'warning'); return; }
             const s = {
                 id: 'sess_' + Date.now(),
+                createdAt: Date.now(),
+                loaded: true,
                 name,
                 config: {
                     p1Count: Math.min(40, Math.max(0, parseInt(document.getElementById('input-session-p1').value) || 0)),
@@ -845,16 +1037,23 @@ const OMR = (() => {
                 results: []
             };
             sessions.unshift(s);
-            saveSessions();
+            saveFile(s);
             closeCreateSessionModal();
             openSession(s.id);
         }
 
         function deleteSession(id) {
-            showConfirm('Xóa File chấm?', 'Toàn bộ bài đã chấm trong file này sẽ bị xóa.', () => {
-                sessions = sessions.filter(s => s.id !== id);
-                saveSessions();
-                renderSessionList();
+            showConfirm('Xóa File chấm?', 'Toàn bộ bài đã chấm trong file này sẽ bị xóa vĩnh viễn.', async () => {
+                try {
+                    const snap = await resultsRef(id).get();
+                    for (const d of snap.docs) {
+                        d.ref.delete().catch(cloudError);
+                        imageStore('readwrite', st => st.delete(d.id)).catch(() => {});
+                    }
+                    filesRef().doc(id).delete().catch(cloudError);
+                    sessions = sessions.filter(s => s.id !== id);
+                    renderSessionList();
+                } catch (err) { cloudError(err); }
             });
         }
 
@@ -876,9 +1075,11 @@ const OMR = (() => {
             const codes = Object.keys(s.answerKeys);
             if (!codes.includes(activeExamCodeTab)) activeExamCodeTab = codes[0];
             document.getElementById('exam-code-tabs').innerHTML = codes.map(code => `
-                <button onclick="selectExamCode('${code}')" class="px-3.5 py-1.5 rounded-xl text-sm font-bold border ${code === activeExamCodeTab ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
-                    Mã đề ${code}
-                </button>`).join('');
+                <span class="inline-flex items-center rounded-xl border ${code === activeExamCodeTab ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                    <button onclick="selectExamCode('${esc(code)}')" class="pl-3.5 pr-1.5 py-1.5 text-sm font-bold">Mã đề ${esc(code)}</button>
+                    <button onclick="deleteExamCode('${esc(code)}')" class="px-2.5 py-1.5 text-sm opacity-70 hover:opacity-100" aria-label="Xóa mã đề ${esc(code)}"><i class="fa-solid fa-xmark"></i></button>
+                </span>`).join('');
+            dimEmptyParts();
             renderAnswerKeyEditor();
         }
 
@@ -894,6 +1095,7 @@ const OMR = (() => {
             s.config.p2Count = Math.min(8, Math.max(0, parseInt(document.getElementById('cfg-p2-count').value) || 0));
             s.config.p3Count = Math.min(6, Math.max(0, parseInt(document.getElementById('cfg-p3-count').value) || 0));
             saveSessions();
+            dimEmptyParts();
             renderAnswerKeyEditor();
         }
 
@@ -1070,8 +1272,8 @@ const OMR = (() => {
             const palette = {
                 green:  { stroke: '#16a34a', fill: 'rgba(22, 163, 74, 0.28)' },   // Đúng
                 red:    { stroke: '#dc2626', fill: 'rgba(220, 38, 38, 0.28)' },   // Sai (ô HS tô)
-                blue:   { stroke: '#2563eb', fill: 'rgba(37, 99, 235, 0.28)' },   // Đáp án đúng
-                yellow: { stroke: '#eab308', fill: 'rgba(250, 204, 21, 0.32)' }   // Nghi ngờ tô >= 2 ô mờ
+                missed: { stroke: '#dc2626', fill: 'rgba(250, 204, 21, 0.55)' },  // Đáp án đúng, HS bỏ trống
+                yellow: { stroke: '#eab308', fill: 'rgba(250, 204, 21, 0.32)' }   // Đáp án đúng khi HS làm sai
             };
             const p = palette[colorType];
             ctx.beginPath();
@@ -1120,13 +1322,15 @@ const OMR = (() => {
         function gradeSheet(s, key, sheet, ctx) {
             const mark = (b, color) => drawOMRCircle(ctx, b.x, b.y, b.r * 1.15, color);
             const doubts = [];
-            // một nhóm ô: tô màu và trả về true nếu đúng
+            // Đúng: xanh lá. Sai: ô học sinh tô màu đỏ, đáp án đúng màu vàng. Bỏ trống: vàng viền đỏ.
             const check = (g, right, label) => {
-                if (g.doubt.length) { g.doubt.forEach(i => mark(g.b[i], 'yellow')); doubts.push(label); }
+                const marked = g.sel !== null ? [g.sel] : g.doubt;
                 const ok = g.sel !== null && g.sel === right;
-                if (g.sel !== null) mark(g.b[g.sel], ok ? 'green' : 'red');
-                if (!ok && right >= 0) mark(g.b[right], 'blue');
-                return ok;
+                if (ok) { mark(g.b[right], 'green'); return true; }
+                marked.filter(i => i !== right).forEach(i => mark(g.b[i], 'red'));
+                if (right >= 0) mark(g.b[right], marked.length ? 'yellow' : 'missed');
+                if (g.doubt.length) doubts.push(label);
+                return false;
             };
             let p1 = 0, p2 = 0, p3 = 0;
             for (let i = 0; i < s.config.p1Count; i++)
@@ -1143,13 +1347,13 @@ const OMR = (() => {
                 const ok = !unclear && answer !== '' && normNum(answer) === normNum(key.p3[i]);
                 if (ok) p3 += s.config.p3Score;
                 if (unclear) doubts.push(`III.${i + 1}`);
-                cols.forEach(c => {
-                    if (c.sel !== null) mark(c.b[c.sel], ok ? 'green' : 'red');
-                    c.doubt.forEach(j => mark(c.b[j], 'yellow'));
-                });
+                cols.forEach(c => (c.sel !== null ? [c.sel] : c.doubt).forEach(j => mark(c.b[j], ok ? 'green' : 'red')));
                 if (!ok) {
+                    // tô vàng các ô tạo nên đáp án đúng
+                    const want = String(key.p3[i]).trim().replace('.', ',');
+                    [...want].forEach((ch, k) => { const j = cols[k]?.ch.indexOf(ch) ?? -1; if (j >= 0) mark(cols[k].b[j], cols.every(c => c.sel === null && !c.doubt.length) ? 'missed' : 'yellow'); });
                     const top = cols[0].b[0];
-                    ctx.fillStyle = '#2563eb'; ctx.font = `bold ${Math.round(top.r * 1.8)}px Inter, sans-serif`;
+                    ctx.fillStyle = '#b45309'; ctx.font = `bold ${Math.round(top.r * 1.8)}px Inter, sans-serif`;
                     ctx.fillText(`ĐA: ${key.p3[i]}`, top.x + top.r * 2, top.y);
                 }
             }
@@ -1171,24 +1375,34 @@ const OMR = (() => {
             const s = getActiveSession();
             if (!s) return null;
             const img = await loadImage(dataUrl);
-            const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+            const k = Math.min(1, 2600 / Math.max(img.width, img.height));
             const c = document.createElement('canvas');
             c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
             const ctx = c.getContext('2d', { willReadFrequently: true });
             ctx.drawImage(img, 0, 0, c.width, c.height);
-            const sheet = OMR.read(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+            const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+            const sheet = OMR.read(pixels, c.width, c.height);
 
             const chosen = document.getElementById('scan-exam-code').value;
-            const examCode = chosen || digits(sheet.code);
+            const detected = detectExamCode(sheet, Object.keys(s.answerKeys));
+            const examCode = chosen || detected;
             if (!examCode) throw new Error('Không đọc rõ mã đề. Hãy chọn mã đề trong ô "Mã đề" rồi quét lại.');
+            if (chosen && detected && chosen !== detected) showToast(`Chú ý: phiếu tô mã đề ${detected} nhưng đang chấm theo ${chosen}.`, 'warning');
             const key = s.answerKeys[examCode];
             if (!key) throw new Error(`Phiếu có mã đề ${examCode} nhưng chưa có đáp án cho mã này.`);
             const missing = missingKey(s, key);
             if (missing) throw new Error(`Đáp án mã đề ${examCode} còn thiếu: ${missing}.`);
 
+            const needed = [...sheet.sbd, ...sheet.p1.slice(0, s.config.p1Count), ...sheet.p2.slice(0, s.config.p2Count).flat(), ...sheet.p3.slice(0, s.config.p3Count).flat()];
+            if (needed.some(g => g.b.some(b => b.out))) throw new Error('Ảnh bị cắt mất một phần bài làm. Hãy chụp lại đủ cả tờ phiếu.');
             const sbd = sheet.sbd.map(g => g.sel === null ? '?' : g.sel).join('');
-            const nameCrop = cropStraight(ctx, c, sheet);
+            const nameCrop = cropName(pixels, c.width, c.height, sheet.map);
             const g = gradeSheet(s, key, sheet, ctx);
+            // tô xanh lá các ô số báo danh và mã đề máy đã đọc được
+            [...sheet.sbd, ...sheet.code].forEach(col => {
+                if (col.sel !== null) drawOMRCircle(ctx, col.b[col.sel].x, col.b[col.sel].y, col.b[col.sel].r * 1.15, 'green');
+                else col.doubt.forEach(i => drawOMRCircle(ctx, col.b[i].x, col.b[i].y, col.b[i].r * 1.15, 'yellow'));
+            });
 
             const small = document.createElement('canvas');
             const z = Math.min(1, 1100 / c.width);
@@ -1200,32 +1414,126 @@ const OMR = (() => {
                 studentName: 'SBD ' + sbd, studentClass: '', sbd, examCode, nameCrop,
                 scoreP1: g.p1, scoreP2: g.p2, scoreP3: g.p3,
                 totalScore: +(g.p1 + g.p2 + g.p3).toFixed(2),
+                createdAt: Date.now(),
                 doubts: g.doubts
             };
             await imageStore('readwrite', st => st.put(small.toDataURL('image/jpeg', 0.75), rec.id));
             s.results.unshift(rec);
-            saveSessions();
+            resultsRef(s.id).doc(rec.id).set(rec).catch(cloudError);
             document.getElementById('tab-history-count').textContent = s.results.length;
             return rec;
         }
 
-        // Cắt dòng "Họ và tên" để giáo viên nhìn và gõ tên (chữ viết tay không tự đọc được tin cậy)
-        function cropStraight(ctx, canvas, sheet) {
-            // Dựng hệ trục theo hai ô số báo danh đầu/cuối để chịu được ảnh xoay
-            const o = sheet.sbd[0].b[0], px = sheet.sbd[7].b[0], py = sheet.sbd[0].b[9];
-            const u = [(px.x - o.x) / 242, (px.y - o.y) / 242], v = [(py.x - o.x) / 450, (py.y - o.y) / 450];
+        // Xuất file Excel (.xlsx) có ảnh dòng họ tên nằm trong ô
+        function zipStore(files) {
+            const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+            const crc = d => { let c = ~0; for (const b of d) c = table[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
+            const out = [], central = [];
+            let offset = 0, centralSize = 0;
+            const head = (size, fill) => { const a = new Uint8Array(size), v = new DataView(a.buffer); fill(v); return a; };
+            for (const [name, content] of files) {
+                const n = new TextEncoder().encode(name);
+                const d = typeof content === 'string' ? new TextEncoder().encode(content) : content;
+                const c = crc(d);
+                const common = (v, at) => { v.setUint16(at, 20, true); v.setUint16(at + 8, 0x21, true); v.setUint32(at + 10, c, true); v.setUint32(at + 14, d.length, true); v.setUint32(at + 18, d.length, true); v.setUint16(at + 22, n.length, true); };
+                const local = head(30, v => { v.setUint32(0, 0x04034b50, true); common(v, 4); });
+                const entry = head(46, v => { v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); common(v, 6); v.setUint32(42, offset, true); });
+                out.push(local, n, d); central.push(entry, n);
+                offset += 30 + n.length + d.length; centralSize += 46 + n.length;
+            }
+            const end = head(22, v => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, centralSize, true); v.setUint32(16, offset, true); });
+            return new Blob([...out, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        }
+
+        function exportExcel() {
+            const s = getActiveSession();
+            if (!s?.results.length) { showToast('Chưa có bài để xuất!', 'warning'); return; }
+            const xml = v => String(v ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const cols = 'ABCDEFGHIJ';
+            const cell = (r, i, v, style) => typeof v === 'number'
+                ? `<c r="${cols[i]}${r}" s="${style}"><v>${v}</v></c>`
+                : `<c r="${cols[i]}${r}" s="${style}" t="inlineStr"><is><t>${xml(v)}</t></is></c>`;
+            const headers = ['STT', 'Họ và tên', 'Tên đã nhập', 'Lớp', 'SBD', 'Mã đề', 'P1', 'P2', 'P3', 'Tổng điểm'];
+            const images = [];
+            let rows = `<row r="1">${headers.map((h, i) => cell(1, i, h, 1)).join('')}</row>`;
+            s.results.forEach((r, i) => {
+                const row = i + 2;
+                const typed = r.studentName.startsWith('SBD ') ? '' : r.studentName;
+                const data = r.nameCrop?.split(',')[1];
+                if (data) images.push({ row: row - 1, bytes: Uint8Array.from(atob(data), ch => ch.charCodeAt(0)) });
+                const values = [i + 1, data ? '' : typed, typed, r.studentClass, r.sbd, r.examCode, r.scoreP1, r.scoreP2, r.scoreP3, r.totalScore];
+                rows += `<row r="${row}" ht="36" customHeight="1">${values.map((v, j) => cell(row, j, v, 0)).join('')}</row>`;
+            });
+            const widths = [6, 40, 24, 8, 12, 8, 7, 7, 7, 11];
+            const ns = 'http://schemas.openxmlformats.org', rel = `${ns}/officeDocument/2006/relationships`;
+            const decl = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+            const rels = list => `${decl}<Relationships xmlns="${ns}/package/2006/relationships">${list.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${rel}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
+            const type = (part, t) => `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.${t}+xml"/>`;
+            const hasImg = images.length > 0;
+            const files = [
+                ['[Content_Types].xml', `${decl}<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>${type('xl/workbook.xml', 'spreadsheetml.sheet.main')}${type('xl/worksheets/sheet1.xml', 'spreadsheetml.worksheet')}${type('xl/styles.xml', 'spreadsheetml.styles')}${hasImg ? type('xl/drawings/drawing1.xml', 'drawing') : ''}</Types>`],
+                ['_rels/.rels', rels([['officeDocument', 'xl/workbook.xml']])],
+                ['xl/workbook.xml', `${decl}<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${rel}"><sheets><sheet name="Bang diem" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+                ['xl/_rels/workbook.xml.rels', rels([['worksheet', 'worksheets/sheet1.xml'], ['styles', 'styles.xml']])],
+                ['xl/styles.xml', `${decl}<styleSheet xmlns="${ns}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf xfId="0" fontId="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs></styleSheet>`],
+                ['xl/worksheets/sheet1.xml', `${decl}<worksheet xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${rel}"><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${hasImg ? '<drawing r:id="rId1"/>' : ''}</worksheet>`]
+            ];
+            if (hasImg) {
+                const anchors = images.map((im, i) => `<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${im.row}</xdr:row><xdr:rowOff>28575</xdr:rowOff></xdr:from><xdr:ext cx="${260 * 9525}" cy="${42 * 9525}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 1}" name="Ten ${i + 1}"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join('');
+                files.push(
+                    ['xl/worksheets/_rels/sheet1.xml.rels', rels([['drawing', '../drawings/drawing1.xml']])],
+                    ['xl/drawings/drawing1.xml', `${decl}<xdr:wsDr xmlns:xdr="${ns}/drawingml/2006/spreadsheetDrawing" xmlns:a="${ns}/drawingml/2006/main" xmlns:r="${rel}">${anchors}</xdr:wsDr>`],
+                    ['xl/drawings/_rels/drawing1.xml.rels', rels(images.map((_, i) => ['image', `../media/image${i + 1}.jpeg`]))],
+                    ...images.map((im, i) => [`xl/media/image${i + 1}.jpeg`, im.bytes]));
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(zipStore(files));
+            a.download = `Bang_Diem_${s.name.replace(/[\\/:*?"<>|\s]+/g, '_')}.xlsx`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        }
+
+        function deleteExamCode(code) {
+            const s = getActiveSession();
+            if (!s) return;
+            if (Object.keys(s.answerKeys).length < 2) { showToast('Phải giữ ít nhất 1 mã đề. Hãy thêm mã mới trước.', 'warning'); return; }
+            showConfirm(`Xóa mã đề ${code}?`, 'Đáp án của mã đề này sẽ bị xóa. Các bài đã chấm vẫn giữ nguyên điểm.', () => {
+                delete s.answerKeys[code];
+                saveFile(s);
+                renderAnswersTab();
+            });
+        }
+
+        function dimEmptyParts() {
+            const s = getActiveSession();
+            if (!s) return;
+            [1, 2, 3].forEach(n => document.getElementById(`cfg-p${n}-count`).closest('.rounded-xl').classList.toggle('opacity-40', !s.config[`p${n}Count`]));
+        }
+
+        // Tìm mã đề: đọc trọn vẹn thì dùng luôn; thiếu nét thì đối chiếu với các mã đã có đáp án
+        function detectExamCode(sheet, codes) {
+            const full = sheet.code.every(g => g.sel !== null) ? sheet.code.map(g => g.sel).join('') : null;
+            if (full) return full;
+            const scored = codes.filter(c => /^\d{3,4}$/.test(c)).map(c => {
+                const fits = (c.length === 4 ? [0] : [0, 1]).map(at => Math.min(...[...c].map((d, i) => sheet.code[i + at].score[+d])));
+                return [c, Math.max(...fits)];
+            }).sort((a, b) => b[1] - a[1]);
+            return scored[0] && scored[0][1] >= 0.05 && scored[0][1] > (scored[1]?.[1] ?? 0) + 0.04 ? scored[0][0] : null;
+        }
+
+        // Nắn thẳng dòng "Họ và tên" (toạ độ trên mẫu phiếu) từ ảnh gốc
+        function cropName(data, W, H, map) {
             const out = document.createElement('canvas');
-            out.width = 520; out.height = 70;
+            out.width = 520; out.height = 84;
             const t = out.getContext('2d');
-            const det = u[0] * v[1] - v[0] * u[1];
-            // ảnh -> toạ độ mẫu, rồi dời vùng tên (x 690..1150, y 550..610 trên mẫu) về góc 0,0
-            const a = v[1] / det, b = -u[1] / det, cc = -v[0] / det, d = u[0] / det;
-            const ox = 1225, oy = 305;
-            const e = ox - (a * o.x + cc * o.y) - 690, f = oy - (b * o.x + d * o.y) - 546;
-            const k = 520 / 460;
-            t.setTransform(a * k, b * k, cc * k, d * k, e * k, f * k);
-            t.drawImage(canvas, 0, 0);
-            return out.toDataURL('image/jpeg', 0.7);
+            const img = t.createImageData(out.width, out.height);
+            for (let y = 0; y < out.height; y++) for (let x = 0; x < out.width; x++) {
+                const [px, py] = map([690 + x * 470 / out.width, 540 + y * 76 / out.height]);
+                const from = (Math.max(0, Math.min(H - 1, Math.round(py))) * W + Math.max(0, Math.min(W - 1, Math.round(px)))) * 4;
+                img.data.set(data.subarray(from, from + 4), (y * out.width + x) * 4);
+            }
+            t.putImageData(img, 0, 0);
+            return out.toDataURL('image/jpeg', 0.75);
         }
 
         async function gradeImages(urls) {
@@ -1260,8 +1568,12 @@ const OMR = (() => {
             const canvas = document.getElementById('result-canvas');
             const img = new Image();
             img.onload = () => { canvas.width = img.width; canvas.height = img.height; canvas.getContext('2d').drawImage(img, 0, 0); };
-            img.src = rec.imageData || await imageStore('readonly', st => st.get(rec.id)) || '';
-            if (rec.doubts?.length) showToast(`Cần xem lại (ô vàng): ${rec.doubts.join(', ')}`, 'warning');
+            const stored = rec.imageData || await imageStore('readonly', st => st.get(rec.id)).catch(() => null);
+            canvas.width = 900; canvas.height = 1270;
+            canvas.getContext('2d').clearRect(0, 0, 900, 1270);
+            if (stored) img.src = stored;
+            else { const t = canvas.getContext('2d'); t.fillStyle = '#475569'; t.font = 'bold 30px sans-serif'; t.textAlign = 'center'; t.fillText('Ảnh phiếu chỉ có trên máy đã chấm bài này', 450, 640); t.textAlign = 'left'; }
+            if (rec.doubts?.length) showToast(`Cần xem lại (tô mờ hoặc tô 2 ô): ${rec.doubts.join(', ')}`, 'warning');
 
             document.getElementById('result-overlay').classList.remove('hidden');
             document.getElementById('result-overlay').classList.add('flex');
@@ -1293,7 +1605,7 @@ const OMR = (() => {
             r.studentName = document.getElementById('edit-stu-name').value.trim() || r.studentName;
             r.studentClass = document.getElementById('edit-stu-class').value.trim();
             r.sbd = document.getElementById('edit-stu-sbd').value.trim() || r.sbd;
-            saveSessions();
+            resultsRef(s.id).doc(r.id).update({ studentName: r.studentName, studentClass: r.studentClass, sbd: r.sbd }).catch(cloudError);
             openResultOverlay(r);
             renderHistoryTable();
             closeEditStudentModal();
@@ -1334,25 +1646,8 @@ const OMR = (() => {
                 </tr>`).join('');
         }
 
-        function exportCSV() {
-            const s = getActiveSession();
-            if (!s?.results.length) { showToast('Chưa có bài để xuất!', 'warning'); return; }
-            const headers = ['STT', 'Họ tên', 'Lớp', 'SBD', 'Mã đề', 'P1', 'P2', 'P3', 'Tổng điểm'];
-            const rows = s.results.map((r, i) => [i + 1, `"${r.studentName}"`, `"${r.studentClass}"`, `="${r.sbd}"`, `="${r.examCode}"`, r.scoreP1, r.scoreP2, r.scoreP3, r.totalScore]);
-            const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows.map(x => x.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `Bang_Diem_${s.name.replace(/\s+/g, '_')}.csv`;
-            a.click();
-        }
-
         // Khởi động
-        window.onload = () => {
-            const saved = localStorage.getItem(CURRENT_USER_KEY);
-            if (saved) {
-                try { enterApp(JSON.parse(saved)); } catch { localStorage.removeItem(CURRENT_USER_KEY); }
-            }
-        };
+        window.onload = initCloud;
     </script>
 </body>
 </html>
